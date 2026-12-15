@@ -596,3 +596,9 @@ msgstr "Сборщик фитов"
 
 msgid "Prices and settings"
 msgstr "Цены и настройки"
+
+msgid "Portal doctrine categories with the fits"
+msgstr "Категории доктрин портала с фитами"
+
+msgid "The portal categories are not available"
+msgstr "Категории портала сейчас недоступны"

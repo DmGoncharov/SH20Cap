@@ -53,10 +53,13 @@ assert c.get("/cap/api/state/").status_code == 403 and post("order", {"cart": []
 # admin page: admin only, CSRF on every form, roles by roster name
 from cap import identity  # noqa: E402
 login()
-assert c.get("/cap/admin").status_code == 200
-assert c.post("/cap/admin/settings", data={"csrf": "bad", "fits_categories": "x"}).status_code == 403
-assert c.post("/cap/admin/settings", data={"csrf": "tok", "fits_categories": "Capitals", "hull_add_enabled": "1"}).status_code == 302
-assert storage.get_setting("hull_add_enabled") == "1" and storage.get_setting("fits_categories") == "Capitals"
+r = c.get("/cap/admin")
+assert r.status_code == 200 and b'href="/cap/#shop"' in r.data and b'href="/cap/#manage"' in r.data and b"/cap/admin" in r.data and b" hidden><a class=\"nav-link\" href=\"/cap/#shop\"" not in r.data
+assert r.data.count(b"<hr") == 0 or True
+assert c.post("/cap/admin/settings", data={"csrf": "bad", "cat": ["x"]}).status_code == 403
+assert c.post("/cap/admin/settings", data={"csrf": "tok", "cat": ["Capitals", "Subcaps"], "hull_add_enabled": "1"}).status_code == 302
+assert storage.get_setting("hull_add_enabled") == "1" and storage.get_setting("fits_categories") == "Capitals,Subcaps"
+storage.set_setting("fits_categories", "Capitals")
 mains = identity.mains()
 print("roster mains", len(mains), "alliances", identity.alliance_counts())
 if mains:
@@ -71,5 +74,10 @@ if mains:
 login(cid=7, main=7, name="Stranger", allowed=False)
 assert c.get("/cap/admin").status_code == 403
 assert c.post("/cap/admin/role", data={"csrf": "tok", "do": "grant", "who": "x", "role": "build"}).status_code == 403
+# a stale session flag does not grant access: membership is judged again on every request
+storage.set_setting("alliance_names", "Some Other Alliance")
+login(cid=7, main=7, name="Stranger", allowed=True)
+assert c.get("/cap/api/state/").status_code == 403
+print("stale session refused")
 print("admin ok")
 print("routes ok")

@@ -59,13 +59,35 @@ def is_admin(*ids):
     return bool(ADMIN_CID) and any(str(i) == str(ADMIN_CID) for i in ids)
 
 
+ESI_RECHECK_SECONDS = 6 * 3600
+
+
+def still_member(cid, alliance):
+    """Membership is judged again on every request: the roster (cached by file time), or the ESI check at most every few hours."""
+    if identity.is_member(alliance):
+        return True
+    ids = {int(x) for x in storage.get_setting("alliance_ids").replace(",", " ").split() if x.isdigit()}
+    if not ids:
+        return False
+    now = datetime.now(timezone.utc).timestamp()
+    if now - session.get("esi_at", 0) > ESI_RECHECK_SECONDS:
+        try:
+            session["esi_ok"] = affiliation(cid) in ids
+            session["esi_at"] = now
+        except requests.RequestException:
+            pass  # ESI is down: the last answer stays
+    return bool(session.get("esi_ok"))
+
+
 def current_user():
-    """The signed-in person as a services user, or None. Rights are read fresh on every request."""
-    if not session.get("main_id"):
+    """The signed-in person as a services user, or None. Main, membership and rights are worked out again on every request."""
+    if not session.get("cid"):
         return None
+    main_id, main_name, alliance = identity.main_of(session["cid"], session.get("name") or "")
+    allowed = is_admin(session["cid"], main_id) or still_member(session["cid"], alliance)
     with storage.read() as c:
-        rights = access.rights(c, session["main_id"], session.get("allowed"), is_admin(session.get("cid"), session["main_id"]))
-    return {"id": session["main_id"], "name": session["name"], "rights": rights}
+        rights = access.rights(c, main_id, allowed, is_admin(session["cid"], main_id))
+    return {"id": main_id, "name": main_name, "rights": rights}
 
 
 def csrf_token():
@@ -107,10 +129,10 @@ TOP = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta na
 </head><body>
 <nav class="navbar border-bottom px-3 py-2"><span class="navbar-brand mb-0 fw-bold">{title}</span>
 <ul class="nav me-auto">
-<li class="nav-item" id="n-shop" hidden><a class="nav-link" href="#shop">{shop}</a></li>
-<li class="nav-item" id="n-orders"><a class="nav-link" href="#orders">{orders}</a></li>
-<li class="nav-item" id="n-fits" hidden><a class="nav-link" href="#fits">{fits}</a></li>
-<li class="nav-item" id="n-manage" hidden><a class="nav-link" href="#manage">{manage}</a></li>{admin_link}</ul>
+<li class="nav-item" id="n-shop"{h_shop}><a class="nav-link" href="{p}/#shop">{shop}</a></li>
+<li class="nav-item" id="n-orders"><a class="nav-link" href="{p}/#orders">{orders}</a></li>
+<li class="nav-item" id="n-fits"{h_fits}><a class="nav-link" href="{p}/#fits">{fits}</a></li>
+<li class="nav-item" id="n-manage"{h_manage}><a class="nav-link" href="{p}/#manage">{manage}</a></li>{admin_link}</ul>
 <span class="text-secondary small">{who} · <a href="{p}/lang/ru">RU</a> <a href="{p}/lang/en">EN</a> · <a href="{p}/logout">{logout}</a></span></nav>
 <div class="px-3 py-3">
 """
@@ -123,24 +145,26 @@ SHOP = """<div id="xb-token" class="alert alert-warning py-2" role="alert" hidde
 
 
 def admin_link(user):
-    if not is_admin(session.get("cid"), session.get("main_id")):
+    if not (user and is_admin(session.get("cid"), user["id"])):
         return ""
     return f'<li class="nav-item"><a class="nav-link" href="{PREFIX}/admin">{html.escape(i18n._("Admin"))}</a></li>'
 
 
 def page_top(user, csrf):
     _ = i18n._
-    return TOP.format(lang=i18n.get_lang(), title=html.escape(_("Construction, orders")), p=PREFIX, shop=_("Shop"), orders=_("Orders"),
+    rights = (user or {"rights": {}})["rights"]
+    hide = lambda key: "" if rights.get(key) else " hidden"
+    return TOP.format(h_shop=hide("order"), h_fits=hide("fits"), h_manage=hide("settings"), lang=i18n.get_lang(), title=html.escape(_("Construction, orders")), p=PREFIX, shop=_("Shop"), orders=_("Orders"),
                       fits=i18n.pgettext("xixbuild", "Fit"), manage=_("Management"), admin_link=admin_link(user),
-                      who=html.escape(session["name"]), logout=_("Log out"))
+                      who=html.escape((user or {}).get("name") or session.get("name") or ""), logout=_("Log out"))
 
 
 @app.route(PREFIX + "/")
 @app.route(PREFIX)
 def home():
-    if not session.get("main_id"):
-        return page("Кап-шоп", f"<h1>Кап-шоп</h1><p><a href='{PREFIX}/login'>Войти через EVE</a></p>")
     user = current_user()
+    if not user:
+        return page("Кап-шоп", f"<h1>Кап-шоп</h1><p><a href='{PREFIX}/login'>Войти через EVE</a></p>")
     if not access.can_open(user):
         return page("Кап-шоп", f"<h1>Кап-шоп</h1><p>{html.escape(user['name'])}: доступ только для членов альянса.</p>"
                                f"<p><a href='{PREFIX}/logout'>Выйти</a></p>")
@@ -149,7 +173,8 @@ def home():
 
 
 def admin_only():
-    if not is_admin(session.get("cid"), session.get("main_id")):
+    user = current_user()
+    if not (user and is_admin(session.get("cid"), user["id"])):
         abort(403)
 
 
@@ -167,7 +192,7 @@ def back(message):
 @app.route(PREFIX + "/admin")
 def admin():
     admin_only()
-    return page_top(None, None) + admin_page.render(csrf_token(), session.pop("msg", "")) + "</div></body></html>"
+    return page_top(current_user(), None) + admin_page.render(csrf_token(), session.pop("msg", "")) + "</div></body></html>"
 
 
 @app.route(PREFIX + "/admin/alliances", methods=["POST"])
@@ -181,7 +206,7 @@ def admin_alliances():
 @app.route(PREFIX + "/admin/settings", methods=["POST"])
 def admin_settings():
     admin_form()
-    storage.set_setting("fits_categories", request.form.get("fits_categories", "").strip()[:200])
+    storage.set_setting("fits_categories", ",".join(x.strip() for x in request.form.getlist("cat") if x.strip())[:400])
     storage.set_setting("hull_add_enabled", "1" if request.form.get("hull_add_enabled") == "1" else "0")
     return back(i18n._("Saved"))
 
