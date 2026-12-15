@@ -1,0 +1,85 @@
+/* своё только расположение; цвета берутся из темы портала */
+#xb .types{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#xb .types img{width:44px;height:44px;background:#05070a}
+#xb .families{display:grid;gap:24px;justify-content:center}
+#xb .family{display:flex;flex-direction:column;justify-content:center;gap:24px}
+#xb .good:hover{border-color:var(--bs-primary);box-shadow:0 0 0 1px var(--bs-primary)}
+#xb .pic{display:block;position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;background:#05070a}
+#xb .pic img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+#xb .good:hover .pic img{transform:scale(1.15)}
+/* корабль и итог в верхней строке, список модулей под ними во всю ширину карточки */
+#xb .shipcard{width:fit-content;max-width:100%}
+#xb .shipcard .side{width:420px;max-width:100%}
+#xb .hero img{width:256px;height:170px;object-fit:cover;background:#05070a}
+#xb .list{border:var(--bs-border-width) solid var(--bs-border-color);border-radius:var(--bs-border-radius);overflow:hidden}
+#xb .li{display:grid;gap:8px;align-items:center;padding:8px 12px;border-top:var(--bs-border-width) solid var(--bs-border-color)}
+#xb .li:first-child{border-top:0}
+#xb .li.head{background:rgba(var(--bs-emphasis-color-rgb),.05);font-size:13px;font-weight:600}
+#xb .pick .li{grid-template-columns:22px 300px 120px 80px}
+#xb .pick:not(.mods){width:fit-content;max-width:100%;font-size:13px}
+#xb .pick:not(.mods) .li{padding:1px 10px}
+#xb .pick:not(.mods) .step{height:22px}
+#xb .pick .li>span:nth-child(n+4){text-align:right;white-space:nowrap}
+#xb .pick .li.multi{grid-template-columns:22px 300px 120px 100px 80px}
+#xb .pick .li:not(.head):hover{background:rgba(var(--bs-primary-rgb),.12)}
+#xb .pick .li.on{background:rgba(var(--bs-success-rgb),.2)}
+#xb .pick .li.on.part{background:rgba(var(--bs-success-rgb),.09)}
+#xb .pick label{cursor:pointer}
+#xb .pick input[type=checkbox]{width:18px;height:18px;margin:0}
+#xb .qty{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+#xb .pick .qty .of{min-width:46px;text-align:left}
+#xb td img{width:40px;height:40px;background:#05070a}
+#xb tr.main{cursor:pointer}
+#xb .check{max-width:520px}
+#xb .board{flex:0 0 auto;max-width:100%}
+#xb .ocard{flex:0 0 auto;max-width:100%}
+#xb .prices{font-size:14px}
+/* поле цены должно быть видно в любой теме */
+#xb .field,#xb .supply select{height:28px;padding:2px 8px;border:1px solid var(--bs-secondary-color);border-radius:4px}
+#xb .field.is-invalid,#xb .supply select.is-invalid{border-color:var(--bs-danger)}
+#xb .supply{font-size:14px}
+#xb .totals{max-width:760px}
+#xb .card.task{width:fit-content;max-width:100%}
+#xb .task table{font-size:inherit}
+#xb .task td,#xb .task th{padding-left:10px;padding-right:10px}
+#xb .task .work{border-left:2px solid var(--bs-border-color)}
+#xb .step{display:inline-flex;align-items:stretch;height:28px;border:1px solid var(--bs-secondary-color);border-radius:4px}
+#xb .step button{width:20px;padding:0;border:0;background:transparent;color:inherit;font-size:16px;line-height:1}
+#xb .step button:hover{background:rgba(var(--bs-primary-rgb),.15)}
+#xb .step input{width:34px;padding:0;border:0;background:transparent;color:inherit;text-align:center;font-weight:700;box-shadow:none}
+#xb .task select{width:96px}
+#xb .task .field.price{width:120px}
+#xb .sline{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 64px 46px;gap:6px;align-items:center}
+#xb .counted .sline{grid-template-columns:minmax(0,1fr) 76px 86px 100px 64px 46px}
+#xb .board td,#xb .board th{padding-left:8px;padding-right:8px}
+#xb .board tr.sel>td{background:rgba(var(--bs-primary-rgb),.15)}
+#xb .table{--bs-table-bg:transparent}
+#xb .mcard{width:900px;max-width:100%}
+#xb .pick.mods .li{grid-template-columns:36px minmax(0,1fr) 110px 100px 80px;padding:6px 12px}
+#xb .pick.mods .li.grp{display:block;font-weight:700;font-size:15px;background:rgba(var(--bs-emphasis-color-rgb),.08)}
+#xb .pick.mods .li[hidden]{display:none}
+#xb .pick.mods .li:not(.head):hover{background:none}
+#xb .pick.mods .li.on:hover{background:rgba(var(--bs-success-rgb),.2)}
+#xb .pick.mods label{cursor:default}
+#xb .pick.mods .li span:nth-child(3){text-align:right;white-space:nowrap}
+#xb .mods img{width:36px;height:36px;background:#05070a}
+/* статусы скромные: небольшая метка по ширине текста */
+#xb .state{font-size:12px;font-weight:600}
+/* телефон: название модуля строкой над полями */
+@media (max-width:575px){
+#xb .sline{grid-template-columns:80px minmax(0,1fr) 56px 46px;gap:4px;font-size:12px}
+#xb .counted .sline{grid-template-columns:76px 66px minmax(0,1fr) 54px 40px}
+#xb .sline .nm{grid-column:1/-1}
+#xb .sline.fw-bold .nm{display:none}
+#xb .card-body{padding:10px}
+#xb .task table{font-size:12px}
+#xb .task td,#xb .task th{padding-left:4px;padding-right:4px}
+}
+/* заказ по ширине содержимого: кнопки рядом со строкой, а не у края экрана */
+#xb .order3{width:fit-content;max-width:100%}
+/* модуль фита, который есть на нашем маркете: виден, но не выбирается */
+#xb .pick .li.off{opacity:.5}
+/* управление: плотные строки */
+#xb .manage td img{width:24px;height:24px}
+#xb .manage{font-size:13px}
+#xb .manage td,#xb .manage th{padding:3px 8px}

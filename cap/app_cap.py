@@ -1,33 +1,47 @@
 """SH20Cap: alliance capital shop, served under /cap behind SH20.
 Separate process, own session cookie, never opens sh20.db. Run: python -m cap.app_cap"""
 import html
+import json
 import os
 import secrets
 import sys
 from datetime import datetime, timedelta, timezone
+from functools import wraps
 
 SH20_DIR = os.environ.get("SH20_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "SH20"))
 sys.path.insert(0, SH20_DIR)
 
 import requests  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
-from flask import Flask, redirect, request, session  # noqa: E402
+from flask import Flask, Response, abort, jsonify, redirect, request, send_from_directory, session  # noqa: E402
 
 load_dotenv(os.path.join(SH20_DIR, ".env"))
 
 from engine import eve_sso_coop as sso  # noqa: E402
-from cap import storage  # noqa: E402
+from cap import access, admin_page, i18n, identity, services, storage  # noqa: E402
 
 PREFIX = "/cap"
 PORT = int(os.environ.get("SH20_CAP_PORT", "5200"))
 STATE_PREFIX = "cap."
 ADMIN_CID = os.environ.get("EVE_CHARACTER_ID")
 SECURE = bool(ADMIN_CID)
+STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 app = Flask(__name__, static_folder=None)
 app.secret_key = storage.secret_key()
 app.config.update(SESSION_COOKIE_NAME="sh20cap", SESSION_COOKIE_PATH=PREFIX, SESSION_COOKIE_SAMESITE="Lax",
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SECURE=SECURE, PERMANENT_SESSION_LIFETIME=timedelta(days=365))
+
+
+@app.before_request
+def _language():
+    i18n.set_lang(session.get("lang") or request.accept_languages.best_match(["ru", "en"]) or "en")
+
+
+@app.before_request
+def _same_site():
+    if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("Sec-Fetch-Site") == "cross-site":
+        return Response("cross-site request rejected", 403)
 
 
 def page(title, body):
@@ -38,24 +52,238 @@ def page(title, body):
 def affiliation(cid):
     r = requests.post("https://esi.evetech.net/latest/characters/affiliation/", json=[cid], timeout=20)
     r.raise_for_status()
-    row = r.json()[0]
-    return row.get("corporation_id"), row.get("alliance_id")
+    return r.json()[0].get("alliance_id")
 
 
-def is_admin(cid):
-    return bool(ADMIN_CID) and str(cid) == str(ADMIN_CID)
+def is_admin(*ids):
+    return bool(ADMIN_CID) and any(str(i) == str(ADMIN_CID) for i in ids)
+
+
+def current_user():
+    """The signed-in person as a services user, or None. Rights are read fresh on every request."""
+    if not session.get("main_id"):
+        return None
+    with storage.read() as c:
+        rights = access.rights(c, session["main_id"], session.get("allowed"), is_admin(session.get("cid"), session["main_id"]))
+    return {"id": session["main_id"], "name": session["name"], "rights": rights}
+
+
+def csrf_token():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(24)
+    return session["csrf"]
+
+
+def action(*any_of):
+    """POST with JSON; the reply is the fresh state or a clear refusal. any_of: rights, any of which is enough."""
+    def decorate(view):
+        @wraps(view)
+        def wrapper():
+            user = current_user()
+            if not user or not any(user["rights"][r] for r in any_of):
+                abort(403)
+            if not secrets.compare_digest(request.headers.get("X-CSRFToken", ""), session.get("csrf", "")):
+                abort(403)
+            try:
+                data = request.get_json(force=True)
+                if not isinstance(data, dict):
+                    raise ValueError
+                result = view(user, data) or {}
+            except services.Refused as error:
+                return jsonify(error=str(error), state=services.state(user)), 409
+            except (ValueError, TypeError, AttributeError):
+                return jsonify(error=i18n._("Request not recognized")), 400
+            return jsonify({**result, "state": services.state(user)})
+        wrapper.__name__ = view.__name__
+        return wrapper
+    return decorate
+
+
+TOP = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="{p}/static/app.css">
+<script>document.documentElement.setAttribute('data-bs-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+</head><body>
+<nav class="navbar border-bottom px-3 py-2"><span class="navbar-brand mb-0 fw-bold">{title}</span>
+<ul class="nav me-auto">
+<li class="nav-item" id="n-shop" hidden><a class="nav-link" href="#shop">{shop}</a></li>
+<li class="nav-item" id="n-orders"><a class="nav-link" href="#orders">{orders}</a></li>
+<li class="nav-item" id="n-fits" hidden><a class="nav-link" href="#fits">{fits}</a></li>
+<li class="nav-item" id="n-manage" hidden><a class="nav-link" href="#manage">{manage}</a></li>{admin_link}</ul>
+<span class="text-secondary small">{who} · <a href="{p}/lang/ru">RU</a> <a href="{p}/lang/en">EN</a> · <a href="{p}/logout">{logout}</a></span></nav>
+<div class="px-3 py-3">
+"""
+
+SHOP = """<div id="xb-token" class="alert alert-warning py-2" role="alert" hidden></div>
+<div id="xb-error" class="alert alert-danger py-2" role="alert" hidden></div>
+<div id="xb" class="pb-4" data-lang="{lang}" data-token="" data-api="{p}/api/"><input type="hidden" name="csrfmiddlewaretoken" value="{csrf}"><div id="xb-main"></div></div></div>
+<script id="xb-state" type="application/json">{state}</script>
+<script src="{p}/jsi18n/"></script><script src="{p}/static/app.js"></script></body></html>"""
+
+
+def admin_link(user):
+    if not is_admin(session.get("cid"), session.get("main_id")):
+        return ""
+    return f'<li class="nav-item"><a class="nav-link" href="{PREFIX}/admin">{html.escape(i18n._("Admin"))}</a></li>'
+
+
+def page_top(user, csrf):
+    _ = i18n._
+    return TOP.format(lang=i18n.get_lang(), title=html.escape(_("Construction, orders")), p=PREFIX, shop=_("Shop"), orders=_("Orders"),
+                      fits=i18n.pgettext("xixbuild", "Fit"), manage=_("Management"), admin_link=admin_link(user),
+                      who=html.escape(session["name"]), logout=_("Log out"))
 
 
 @app.route(PREFIX + "/")
 @app.route(PREFIX)
 def home():
-    cid = session.get("cid")
-    if not cid:
+    if not session.get("main_id"):
         return page("Кап-шоп", f"<h1>Кап-шоп</h1><p><a href='{PREFIX}/login'>Войти через EVE</a></p>")
-    if not session.get("allowed"):
-        return page("Кап-шоп", f"<h1>Кап-шоп</h1><p>{html.escape(session.get('name', '?'))}: доступ только для членов альянса.</p>"
+    user = current_user()
+    if not access.can_open(user):
+        return page("Кап-шоп", f"<h1>Кап-шоп</h1><p>{html.escape(user['name'])}: доступ только для членов альянса.</p>"
                                f"<p><a href='{PREFIX}/logout'>Выйти</a></p>")
-    return page("Кап-шоп", f"<h1>Кап-шоп</h1><p>Привет, {html.escape(session['name'])}.</p><p><a href='{PREFIX}/logout'>Выйти</a></p>")
+    state = json.dumps(services.state(user), ensure_ascii=False).replace("</", "<\\/")
+    return page_top(user, None) + SHOP.format(lang=i18n.get_lang(), p=PREFIX, csrf=csrf_token(), state=state)
+
+
+def admin_only():
+    if not is_admin(session.get("cid"), session.get("main_id")):
+        abort(403)
+
+
+def admin_form():
+    admin_only()
+    if not secrets.compare_digest(request.form.get("csrf", ""), session.get("csrf", "")):
+        abort(403)
+
+
+def back(message):
+    session["msg"] = message
+    return redirect(PREFIX + "/admin")
+
+
+@app.route(PREFIX + "/admin")
+def admin():
+    admin_only()
+    return page_top(None, None) + admin_page.render(csrf_token(), session.pop("msg", "")) + "</div></body></html>"
+
+
+@app.route(PREFIX + "/admin/alliances", methods=["POST"])
+def admin_alliances():
+    admin_form()
+    chosen = [a.strip() for a in request.form.getlist("a") if a.strip()]
+    storage.set_setting("alliance_names", ",".join(chosen))
+    return back(i18n._("Saved"))
+
+
+@app.route(PREFIX + "/admin/settings", methods=["POST"])
+def admin_settings():
+    admin_form()
+    storage.set_setting("fits_categories", request.form.get("fits_categories", "").strip()[:200])
+    storage.set_setting("hull_add_enabled", "1" if request.form.get("hull_add_enabled") == "1" else "0")
+    return back(i18n._("Saved"))
+
+
+@app.route(PREFIX + "/admin/role", methods=["POST"])
+def admin_role():
+    admin_form()
+    role = request.form.get("role")
+    if role not in access.ROLES:
+        abort(400)
+    if request.form.get("do") == "revoke":
+        main_id = request.form.get("main", type=int)
+        with storage.tx() as c:
+            c.execute("DELETE FROM roles WHERE main_id=? AND role=?", (main_id, role))
+        return back(i18n._("Taken away"))
+    who = request.form.get("who", "").strip().lower()
+    found = [m for m, n in identity.mains() if n.lower() == who]
+    if not found:
+        return back(i18n._("No such main character in the roster"))
+    with storage.tx() as c:
+        c.execute("INSERT OR IGNORE INTO roles (main_id, role) VALUES (?, ?)", (found[0], role))
+    return back(i18n._("Given"))
+
+
+@app.route(PREFIX + "/static/<path:name>")
+def static_file(name):
+    if name not in ("app.js", "app.css"):
+        abort(404)
+    resp = send_from_directory(STATIC, name)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.route(PREFIX + "/jsi18n/")
+def jsi18n():
+    """gettext and interpolate for app.js with the catalog of the request language."""
+    cat = {k[1]: v for k, v in i18n.catalog(i18n.get_lang(), "djangojs").items() if k[0] == ""}
+    js = ("(function(){const C=%s;window.gettext=s=>C[s]||s;window.pgettext=(c,s)=>C[s]||s;"
+          "window.interpolate=(f,o,named)=>named?f.replace(/%%\\(\\w+\\)s/g,m=>o[m.slice(2,-2)]):f.replace(/%%s/g,()=>o.shift());})();"
+          % json.dumps(cat, ensure_ascii=False))
+    return Response(js, mimetype="application/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.route(PREFIX + "/api/state/")
+def api_state():
+    user = current_user()
+    if not user or not access.can_open(user):
+        abort(403)
+    return jsonify(state=services.state(user))
+
+
+@app.route(PREFIX + "/api/quote/")
+def api_quote():
+    user = current_user()
+    if not user or not (user["rights"]["build"] or user["rights"]["fits"]):
+        abort(403)
+    try:
+        return jsonify(quote=services.quote(user, request.args.get("part", "")))
+    except services.Refused as error:
+        return jsonify(error=str(error)), 409
+
+
+@app.route(PREFIX + "/api/order/", methods=["POST"])
+@action("order")
+def api_order(user, data):
+    return {"numbers": services.create_orders(user, data.get("cart"), data.get("due"))}
+
+
+@app.route(PREFIX + "/api/hullstep/", methods=["POST"])
+@action("build")
+def api_hullstep(user, data):
+    services.hull_step(user, data.get("no"), data.get("d"))
+
+
+@app.route(PREFIX + "/api/advance/", methods=["POST"])
+@action("build")
+def api_advance(user, data):
+    services.advance(user, data.get("part"), data.get("st"), data.get("lines"))
+
+
+@app.route(PREFIX + "/api/fitadvance/", methods=["POST"])
+@action("fits", "build")
+def api_fitadvance(user, data):
+    services.fit_advance(user, data.get("part"), data.get("st"), data.get("lines"))
+
+
+@app.route(PREFIX + "/api/fitstep/", methods=["POST"])
+@action("fits", "build")
+def api_fitstep(user, data):
+    services.fit_step(user, data.get("part"), data.get("line"), data.get("d"))
+
+
+@app.route(PREFIX + "/api/addhull/", methods=["POST"])
+@action("settings")
+def api_addhull(user, data):
+    services.add_hull(user, data)
+
+
+@app.route(PREFIX + "/api/settings/", methods=["POST"])
+@action("settings")
+def api_settings(user, data):
+    services.save_settings(user, data)
 
 
 @app.route(PREFIX + "/login")
@@ -73,22 +301,29 @@ def sso_callback():
         return page("Ошибка", f"<h1>Вход не удался</h1><p><a href='{PREFIX}/login'>Попробовать снова</a></p>"), 400
     token = sso.exchange_code_for_token(code)
     cid, name, _scopes = sso.decode_access_token(token["access_token"])
-    corp_id, alliance_id = affiliation(cid)
-    allowed = is_admin(cid) or (alliance_id is not None and alliance_id in storage.alliance_ids())
-    c = storage.conn()
-    try:
-        c.execute("INSERT INTO accounts (character_id, name, corporation_id, alliance_id, allowed, last_login) VALUES (?,?,?,?,?,?) "
-                  "ON CONFLICT(character_id) DO UPDATE SET name=excluded.name, corporation_id=excluded.corporation_id, "
-                  "alliance_id=excluded.alliance_id, allowed=excluded.allowed, last_login=excluded.last_login",
-                  (cid, name, corp_id, alliance_id, int(allowed), datetime.now(timezone.utc).isoformat()))
-        c.commit()
-    finally:
-        c.close()
+    main_id, main_name, alliance = identity.main_of(cid, name)
+    allowed = is_admin(cid, main_id) or identity.is_member(alliance)
+    if not allowed and storage.get_setting("alliance_ids"):
+        ids = {int(x) for x in storage.get_setting("alliance_ids").replace(",", " ").split() if x.isdigit()}
+        allowed = affiliation(cid) in ids
+    with storage.tx() as c:
+        c.execute("INSERT INTO accounts (character_id, name, main_id, main_name, allowed, last_login) VALUES (?,?,?,?,?,?) "
+                  "ON CONFLICT(character_id) DO UPDATE SET name=excluded.name, main_id=excluded.main_id, main_name=excluded.main_name, "
+                  "allowed=excluded.allowed, last_login=excluded.last_login",
+                  (cid, name, main_id, main_name, int(allowed), datetime.now(timezone.utc).isoformat()))
+    session.clear()
     session.permanent = True
-    session.update(cid=cid, name=name, allowed=allowed)
+    session.update(cid=cid, main_id=main_id, name=main_name, allowed=allowed)
     resp = redirect(PREFIX + "/")
     resp.delete_cookie("cap_sso_state", path=PREFIX)
     return resp
+
+
+@app.route(PREFIX + "/lang/<code>")
+def set_language(code):
+    if code in ("ru", "en"):
+        session["lang"] = code
+    return redirect(PREFIX + "/")
 
 
 @app.route(PREFIX + "/logout")
