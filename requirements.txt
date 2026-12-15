@@ -1,0 +1,1 @@
+# окружение SH20 (Flask, requests, python-dotenv, PyJWT, cryptography)
