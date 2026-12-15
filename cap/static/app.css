@@ -1,4 +1,5 @@
 /* своё только расположение; цвета берутся из темы портала */
+html{overflow-y:scroll}
 #xb .types{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #xb .types img{width:44px;height:44px;background:#05070a}
 #xb .families{display:grid;gap:24px;justify-content:center}

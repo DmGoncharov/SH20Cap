@@ -88,7 +88,15 @@ async function call(path, body) {
 }
 
 // ---- магазин ----
-const steps = () => `<div class="d-flex flex-wrap align-items-center gap-2 mb-3">${[gettext('1. Ship'), gettext('2. Modules'), gettext('3. Order')].map((t,i)=>`<button class="badge rounded-pill fs-6 fw-normal px-3 py-2 ${step===i+1?'text-bg-primary':'border text-body bg-transparent'}" data-do="go" data-a="${i+1}" ${i===1&&!draft?'disabled':''}>${t}</button>`).join('')}
+const kindBar = () => {
+  const open = KINDS.filter(k => families(k).length);
+  const sample = S.modules.find(r => r.n === 'Siege Module II') || S.modules[0];
+  if (!open.length) return '';
+  const cur = (kind === 'MODULES' && sample) || open.includes(kind) ? kind : open[0];
+  const type = (key,src,name,eng) => `<button class="btn d-flex align-items-center gap-2 text-start ${key===cur?'btn-primary':'btn-secondary'}" data-do="kind" data-a="${key}"><img class="rounded" src="${src}" alt=""><span class="d-flex flex-column lh-sm"><b class="fs-5">${name}</b>${eng&&eng!==name?`<span class="small opacity-75">${eng}</span>`:''}</span></button>`;
+  return `<div class="types mb-3">${open.map(k=>type(k,render(families(k)[0][0].id),TITLE[k],ENGLISH[k])).join('')}${sample?type('MODULES',icon(sample.id),gettext('MODULES'),'MODULES'):''}</div>`;
+};
+const steps = () => `<div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-3">${[gettext('1. Ship'), gettext('2. Modules'), gettext('3. Order')].map((t,i)=>`<button class="badge rounded-pill fs-6 fw-normal px-3 py-2 ${step===i+1?'text-bg-primary':'border text-body bg-transparent'}" data-do="go" data-a="${i+1}" ${i===1&&!draft?'disabled':''}>${t}</button>`).join('')}
   ${cart.length&&step!==3?`<button class="btn btn-sm btn-success rounded-pill px-3" data-do="go" data-a="3">${gettext('In the order:')} ${cart.length}${total(cart)?' · '+isk(total(cart)):''}</button>`:''}</div>`;
 const baseName = s => s.replace(/ (Navy|Fleet) Issue$/,'');
 // родственные корпуса (обычный и Navy/Fleet) стоят одним столбцом
@@ -121,9 +129,7 @@ function page1() {
   if (!open.length) return card(gettext('No hulls for sale yet.'));
   const sample = S.modules.find(r => r.n === 'Siege Module II') || S.modules[0];
   if (!(kind === 'MODULES' && sample) && !open.includes(kind)) kind = open[0];
-  const type = (key,src,name,eng) => `<button class="btn d-flex align-items-center gap-2 text-start ${key===kind?'btn-primary':'btn-secondary'}" data-do="kind" data-a="${key}"><img class="rounded" src="${src}" alt=""><span class="d-flex flex-column lh-sm"><b class="fs-5">${name}</b>${eng&&eng!==name?`<span class="small opacity-75">${eng}</span>`:''}</span></button>`;
-  return `<div class="types mb-3">${open.map(k=>type(k,render(families(k)[0][0].id),TITLE[k],ENGLISH[k])).join('')}${sample?type('MODULES',icon(sample.id),gettext('MODULES'),'MODULES'):''}</div>
-  ${kind==='MODULES' ? modList() : `<div class="families" style="grid-template-columns:repeat(${Math.max(families(kind).length,4)},240px)">${families(kind).map(f=>`<div class="family">${f.map(good).join('')}</div>`).join('')}</div>`}`;
+  return `${kind==='MODULES' ? modList() : `<div class="families" style="grid-template-columns:repeat(${Math.max(families(kind).length,4)},240px)">${families(kind).map(f=>`<div class="family">${f.map(good).join('')}</div>`).join('')}</div>`}`;
 }
 // сколько всего штук и какой объём выходит на все заказанные корабли
 const rowTotal = (r,n) => money(n*draft.count);
@@ -174,7 +180,7 @@ const leftNote = () => !left ? '' : `<div class="alert alert-warning d-flex flex
   <span class="flex-fill">${fmt(gettext('There is an unsent order from %(at)s: %(n)s items. A new selection will replace it.'), {at:new Date(left.at).toLocaleString(root.dataset.lang||undefined,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}), n:left.items.length})}
   <span class="d-block small">${left.items.map(p => { const x = p.mod ? module_(p.id) : hull(p.id); return x ? `${esc(p.mod ? x.n : x.ship)} ×${p.count}` : ''; }).filter(Boolean).join(', ')}</span></span>
   <button class="btn btn-sm btn-primary" data-do="leftOpen">${gettext('Open')}</button><button class="btn btn-sm btn-secondary" data-do="leftDrop">${gettext('Discard')}</button></div>`;
-const shop = () => leftNote() + steps() + [page1,page2,page3][step-1]();
+const shop = () => leftNote() + (step===1?kindBar():'') + steps() + [page1,page2,page3][step-1]();
 
 // ---- заказы ----
 const myQty = o => o.my.reduce((a,t) => a+t.n, 0);
