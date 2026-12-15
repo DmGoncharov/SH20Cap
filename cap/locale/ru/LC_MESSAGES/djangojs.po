@@ -1,0 +1,647 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 08:28+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: static/xixbuild/app.js:9
+msgid "DREADNOUGHTS"
+msgstr "ДРЕДЫ"
+
+#: static/xixbuild/app.js:9
+msgid "CARRIERS"
+msgstr "КАРРИЕРЫ"
+
+#: static/xixbuild/app.js:9
+msgid "FORCE AUXILIARIES"
+msgstr "ФАКСЫ"
+
+#: static/xixbuild/app.js:9
+msgid "OTHER"
+msgstr "ПРОЧЕЕ"
+
+#: static/xixbuild/app.js:11
+msgid "New"
+msgstr "Новый"
+
+#: static/xixbuild/app.js:11
+msgid "Building"
+msgstr "В стройке"
+
+#: static/xixbuild/app.js:11
+msgid "Contract issued"
+msgstr "Контракт выставлен"
+
+#: static/xixbuild/app.js:11 static/xixbuild/app.js:15
+msgid "Accepted"
+msgstr "Принят"
+
+#: static/xixbuild/app.js:13 static/xixbuild/app.js:16
+msgid "I issued the contract"
+msgstr "Контракт выставил"
+
+#: static/xixbuild/app.js:13
+msgid "Pilot accepted"
+msgstr "Пилот принял"
+
+#: static/xixbuild/app.js:14
+msgid "built"
+msgstr "сварил"
+
+#: static/xixbuild/app.js:14
+msgid "delivered"
+msgstr "привёз"
+
+#: static/xixbuild/app.js:15
+msgid "In progress"
+msgstr "В работе"
+
+#: static/xixbuild/app.js:15
+msgid "Contract to builder"
+msgstr "Контракт строителю"
+
+#: static/xixbuild/app.js:16
+msgid "Builder accepted"
+msgstr "Строитель принял"
+
+#: static/xixbuild/app.js:61
+msgid "Less"
+msgstr "Меньше"
+
+#: static/xixbuild/app.js:61
+msgid "More"
+msgstr "Больше"
+
+#: static/xixbuild/app.js:83
+msgid "Something went wrong"
+msgstr "Не получилось"
+
+#: static/xixbuild/app.js:86
+msgid "The server did not respond. Reload the page."
+msgstr "Сервер не ответил. Обнови страницу."
+
+#: static/xixbuild/app.js:91
+msgid "1. Ship"
+msgstr "1. Корабль"
+
+#: static/xixbuild/app.js:91
+msgid "2. Modules"
+msgstr "2. Модули"
+
+#: static/xixbuild/app.js:91
+msgid "3. Order"
+msgstr "3. Заказ"
+
+#: static/xixbuild/app.js:92
+msgid "In the order:"
+msgstr "В заказе:"
+
+#: static/xixbuild/app.js:102
+msgid "Select"
+msgstr "Выбрать"
+
+#: static/xixbuild/app.js:107
+msgid "Selected: <b>%(n)s items</b>, %(q)s pcs"
+msgstr "Выбрано: <b>%(n)s поз.</b>, %(q)s шт."
+
+#: static/xixbuild/app.js:107
+msgid "Add to order"
+msgstr "В заказ"
+
+#: static/xixbuild/app.js:111
+msgid "All"
+msgstr "Все"
+
+#: static/xixbuild/app.js:112
+msgid "Module name"
+msgstr "Название модуля"
+
+#: static/xixbuild/app.js:112
+msgid "Module search"
+msgstr "Поиск модуля"
+
+#: static/xixbuild/app.js:113 static/xixbuild/app.js:145
+#: static/xixbuild/app.js:213 static/xixbuild/app.js:343
+#: static/xixbuild/app.js:366
+msgid "Module"
+msgstr "Модуль"
+
+#: static/xixbuild/app.js:113 static/xixbuild/app.js:145
+msgid "Volume"
+msgstr "Объём"
+
+#: static/xixbuild/app.js:113 static/xixbuild/app.js:116
+#: static/xixbuild/app.js:135 static/xixbuild/app.js:145
+#: static/xixbuild/app.js:213 static/xixbuild/app.js:218
+msgid "Pcs"
+msgstr "Штук"
+
+#: static/xixbuild/app.js:116
+msgid "delivery"
+msgstr "доставка"
+
+#: static/xixbuild/app.js:121
+msgid "No hulls for sale yet."
+msgstr "Корпусов в продаже пока нет."
+
+#: static/xixbuild/app.js:125
+msgid "MODULES"
+msgstr "МОДУЛИ"
+
+#: static/xixbuild/app.js:132
+msgid "on the market"
+msgstr "есть на маркете"
+
+#: static/xixbuild/app.js:135
+msgid "of %(n)s"
+msgstr "из %(n)s"
+
+#: static/xixbuild/app.js:138
+msgid "Hull"
+msgstr "Корпус"
+
+#: static/xixbuild/app.js:138
+msgid "Modules: %(n)s items"
+msgstr "Модули: %(n)s поз."
+
+#: static/xixbuild/app.js:138
+msgid "at the supplier's price"
+msgstr "по цене исполнителя"
+
+#: static/xixbuild/app.js:139 static/xixbuild/app.js:168
+#: static/xixbuild/app.js:264
+msgid "Total for hulls"
+msgstr "Итого за корпуса"
+
+#: static/xixbuild/app.js:139 static/xixbuild/app.js:264
+msgid "Total for hull"
+msgstr "Итого за корпус"
+
+#: static/xixbuild/app.js:142
+msgid "No doctrine fits for this hull: only the hull is ordered."
+msgstr "Доктринных фитов на этот корпус нет: заказывается корпус."
+
+#: static/xixbuild/app.js:144
+msgid "Greyed-out items can be bought on the %(m)s market"
+msgstr "Серое можно приобрести в маркете %(m)s"
+
+#: static/xixbuild/app.js:144
+msgid "alliance"
+msgstr "альянса"
+
+#: static/xixbuild/app.js:145
+msgid "Per ship"
+msgstr "Штук на корабль"
+
+#: static/xixbuild/app.js:145 static/xixbuild/app.js:512
+msgid "Total for %(n)s"
+msgstr "Всего на %(n)s"
+
+#: static/xixbuild/app.js:146
+msgid "Select all"
+msgstr "Отметить все"
+
+#: static/xixbuild/app.js:146
+msgid "Clear all"
+msgstr "Снять все"
+
+#: static/xixbuild/app.js:149
+msgid "hull"
+msgstr "корпус"
+
+#: static/xixbuild/app.js:150
+msgid "Ship total"
+msgstr "Итог по кораблю"
+
+#: static/xixbuild/app.js:152
+msgid "Ships"
+msgstr "Кораблей"
+
+#: static/xixbuild/app.js:154
+msgid "Back to ships"
+msgstr "Назад к кораблям"
+
+#: static/xixbuild/app.js:154
+msgid "Save in the order"
+msgstr "Сохранить в заказе"
+
+#: static/xixbuild/app.js:154
+msgid "Place order"
+msgstr "Заказать"
+
+#: static/xixbuild/app.js:159
+msgid "Order %(no)s sent"
+msgstr "Отправлен заказ %(no)s"
+
+#: static/xixbuild/app.js:159
+msgid " (lines: %(n)s)"
+msgstr " (позиций: %(n)s)"
+
+#: static/xixbuild/app.js:159
+msgid "Progress is shown on the \"Orders\" tab."
+msgstr "Ход работ виден на вкладке «Заказы»."
+
+#: static/xixbuild/app.js:159
+msgid "Open orders"
+msgstr "Открыть заказы"
+
+#: static/xixbuild/app.js:159
+msgid "New selection"
+msgstr "Новый выбор"
+
+#: static/xixbuild/app.js:160
+msgid "The order is empty"
+msgstr "В заказе пусто"
+
+#: static/xixbuild/app.js:160
+msgid "Choose a ship"
+msgstr "Выбрать корабль"
+
+#: static/xixbuild/app.js:161
+msgid "Edit"
+msgstr "Изменить"
+
+#: static/xixbuild/app.js:161
+msgid "Remove"
+msgstr "Убрать"
+
+#: static/xixbuild/app.js:163
+msgid "without a ship"
+msgstr "без корабля"
+
+#: static/xixbuild/app.js:165
+msgid "(total %(n)s)"
+msgstr "(всего %(n)s)"
+
+#: static/xixbuild/app.js:165
+msgid "hull only"
+msgstr "только корпус"
+
+#: static/xixbuild/app.js:167
+msgid "Line item"
+msgstr "Позиция"
+
+#: static/xixbuild/app.js:167
+msgid "Modules per ship"
+msgstr "Модули на корабль"
+
+#: static/xixbuild/app.js:167 static/xixbuild/app.js:323
+msgid "Hull per unit"
+msgstr "Корпус за шт."
+
+#: static/xixbuild/app.js:167 static/xixbuild/app.js:323
+msgid "Qty"
+msgstr "Кол-во"
+
+#: static/xixbuild/app.js:167
+msgid "Hull total"
+msgstr "Сумма за корпуса"
+
+#: static/xixbuild/app.js:169
+msgid "Modules at the supplier's price."
+msgstr "Модули по цене исполнителя."
+
+#: static/xixbuild/app.js:170 static/xixbuild/app.js:323
+msgid "Needed by"
+msgstr "Нужен к"
+
+#: static/xixbuild/app.js:171
+msgid "+ Add more"
+msgstr "+ Добавить ещё"
+
+#: static/xixbuild/app.js:171
+msgid "Confirm order"
+msgstr "Подтвердить заказ"
+
+#: static/xixbuild/app.js:171
+msgid "Clear order"
+msgstr "Очистить заказ"
+
+#: static/xixbuild/app.js:174
+msgid ""
+"There is an unsent order from %(at)s: %(n)s items. A new selection will "
+"replace it."
+msgstr ""
+"Есть неотправленный заказ от %(at)s: %(n)s поз. Новый выбор его заменит."
+
+#: static/xixbuild/app.js:176
+msgid "Open"
+msgstr "Открыть"
+
+#: static/xixbuild/app.js:176
+msgid "Discard"
+msgstr "Выбросить"
+
+#: static/xixbuild/app.js:181
+msgid "Taken"
+msgstr "Взят"
+
+#: static/xixbuild/app.js:182
+msgid "Partly taken"
+msgstr "Взят частично"
+
+#: static/xixbuild/app.js:199 static/xixbuild/app.js:218
+#: static/xixbuild/app.js:352
+msgid "Price"
+msgstr "Цена"
+
+#: static/xixbuild/app.js:199 static/xixbuild/app.js:213
+#: static/xixbuild/app.js:362
+msgid "Difference"
+msgstr "Разница"
+
+#: static/xixbuild/app.js:207 static/xixbuild/app.js:416
+msgid "Modules"
+msgstr "Модули"
+
+#: static/xixbuild/app.js:208
+msgid "Modules total"
+msgstr "Модули всего"
+
+#: static/xixbuild/app.js:213 static/xixbuild/app.js:216
+msgid "Source"
+msgstr "Источник"
+
+#: static/xixbuild/app.js:213 static/xixbuild/app.js:362
+msgid "Price per unit"
+msgstr "Цена за шт."
+
+#: static/xixbuild/app.js:217
+msgid "%(n)s free"
+msgstr "свободно %(n)s"
+
+#: static/xixbuild/app.js:218 static/xixbuild/app.js:352
+#: static/xixbuild/app.js:408
+msgid "price"
+msgstr "цена"
+
+#: static/xixbuild/app.js:218 static/xixbuild/app.js:353
+msgid "market %(m)s + logistics %(f)s"
+msgstr "маркет %(m)s + доставка %(f)s"
+
+#: static/xixbuild/app.js:232
+msgid "Fill in the marked fields: source and price (e.g. 120m or 1.2b)"
+msgstr "Заполни отмеченные поля: источник и цену (например 120m или 1.2b)"
+
+#: static/xixbuild/app.js:233
+msgid "Enter how many are ready"
+msgstr "Впиши, сколько штук готово"
+
+#: static/xixbuild/app.js:240 static/xixbuild/app.js:299
+#: static/xixbuild/app.js:323 static/xixbuild/app.js:343
+#: static/xixbuild/app.js:361
+msgid "Taken qty"
+msgstr "Взято"
+
+#: static/xixbuild/app.js:271
+msgid "Part total"
+msgstr "Итого за часть"
+
+#: static/xixbuild/app.js:271
+msgid "Total so far (not all modules entered)"
+msgstr "Итого пока (модули внесены не все)"
+
+#: static/xixbuild/app.js:278
+msgid "When ready"
+msgstr "Когда готово"
+
+#: static/xixbuild/app.js:282
+msgid "%(n)s pcs"
+msgstr "%(n)s шт."
+
+#: static/xixbuild/app.js:284
+msgid "Order again"
+msgstr "Заказать снова"
+
+#: static/xixbuild/app.js:285
+msgid "Not taken yet: %(n)s pcs"
+msgstr "Ещё не взято: %(n)s шт."
+
+#: static/xixbuild/app.js:285
+msgid "Nobody has taken it yet"
+msgstr "Пока никто не взял"
+
+#: static/xixbuild/app.js:290
+msgid "Your part: %(n)s pcs"
+msgstr "Ваша часть: %(n)s шт."
+
+#: static/xixbuild/app.js:292
+msgid "Who else is building your order"
+msgstr "Кто ещё строит ваш заказ"
+
+#: static/xixbuild/app.js:305
+msgid "current"
+msgstr "актуально"
+
+#: static/xixbuild/app.js:305
+msgid "fit changed"
+msgstr "фит изменён"
+
+#: static/xixbuild/app.js:305
+msgid "outdated"
+msgstr "устарело"
+
+#: static/xixbuild/app.js:314
+msgid "Alliance orders"
+msgstr "Заказы альянса"
+
+#: static/xixbuild/app.js:314
+msgid "I am building"
+msgstr "Я строю"
+
+#: static/xixbuild/app.js:314
+msgid "I ordered"
+msgstr "Я заказал"
+
+#: static/xixbuild/app.js:314
+msgid "Archive"
+msgstr "Архив"
+
+#: static/xixbuild/app.js:323
+msgid "Order number"
+msgstr "Заказ"
+
+#: static/xixbuild/app.js:323
+msgid "Status"
+msgstr "Статус"
+
+#: static/xixbuild/app.js:323
+msgid "Item"
+msgstr "Наименование"
+
+#: static/xixbuild/app.js:323
+msgid "Customer"
+msgstr "Заказчик"
+
+#: static/xixbuild/app.js:323 static/xixbuild/app.js:343
+#: static/xixbuild/app.js:361
+msgid "Free"
+msgstr "Свободно"
+
+#: static/xixbuild/app.js:329
+msgid "Order number, item or status"
+msgstr "Номер заказа, наименование или статус"
+
+#: static/xixbuild/app.js:329
+msgid "Order search"
+msgstr "Поиск заказа"
+
+#: static/xixbuild/app.js:331
+msgid "No orders."
+msgstr "Заказов нет."
+
+#: static/xixbuild/app.js:343
+msgid "Totals by module"
+msgstr "Всего по модулям"
+
+#: static/xixbuild/app.js:343 static/xixbuild/app.js:361
+msgid "Needed"
+msgstr "Нужно"
+
+#: static/xixbuild/app.js:343
+msgid "Yours"
+msgstr "Ваши"
+
+#: static/xixbuild/app.js:346
+msgid "contract: %(who)s"
+msgstr "контракт: %(who)s"
+
+#: static/xixbuild/app.js:346
+msgid "needed by %(d)s"
+msgstr "нужен к %(d)s"
+
+#: static/xixbuild/app.js:350 static/xixbuild/app.js:362
+msgid "Origin"
+msgstr "Откуда"
+
+#: static/xixbuild/app.js:365
+msgid "Your contract is with the builder"
+msgstr "Ваш контракт у строителя"
+
+#: static/xixbuild/app.js:365
+msgid "Accepted by the builder"
+msgstr "Принято строителем"
+
+#: static/xixbuild/app.js:381
+msgid "Fill in the marked fields: origin and price"
+msgstr "Заполни отмеченные поля: откуда и цену"
+
+#: static/xixbuild/app.js:382
+msgid "Enter origin and price for the ready modules"
+msgstr "Впиши откуда и цену у готовых модулей"
+
+#: static/xixbuild/app.js:387
+msgid "All tasks"
+msgstr "Все задачи"
+
+#: static/xixbuild/app.js:387
+msgid "Mine"
+msgstr "Мои"
+
+#: static/xixbuild/app.js:388
+msgid "No tasks."
+msgstr "Задач нет."
+
+#: static/xixbuild/app.js:400 static/xixbuild/app.js:406
+msgid "Ship"
+msgstr "Корабль"
+
+#: static/xixbuild/app.js:400 static/xixbuild/app.js:408
+msgid "Price, ISK"
+msgstr "Цена, ISK"
+
+#: static/xixbuild/app.js:400
+msgid "Note"
+msgstr "Пометка"
+
+#: static/xixbuild/app.js:400
+msgid "On sale"
+msgstr "В продаже"
+
+#: static/xixbuild/app.js:405
+msgid "Add a ship"
+msgstr "Добавить корабль"
+
+#: static/xixbuild/app.js:406
+msgid "name in English"
+msgstr "название по-английски"
+
+#: static/xixbuild/app.js:407
+msgid "Format"
+msgstr "Формат"
+
+#: static/xixbuild/app.js:409
+msgid "Add"
+msgstr "Добавить"
+
+#: static/xixbuild/app.js:410
+msgid ""
+"No hulls: they are added in \"Admin\", section \"Construction, orders\"."
+msgstr ""
+"Корпусов нет: их добавляют в «Администраторе», раздел «Стройка, заказы»."
+
+#: static/xixbuild/app.js:412
+msgid "On the ship page offer modules from"
+msgstr "На странице корабля предлагать модули от"
+
+#: static/xixbuild/app.js:412
+msgid "m³ per unit"
+msgstr "м³ за штуку"
+
+#: static/xixbuild/app.js:413
+msgid "Logistics in \"JS + logistic\""
+msgstr "Логистика в «JS + logistic»"
+
+#: static/xixbuild/app.js:413
+msgid "ISK per m³"
+msgstr "ISK за м³"
+
+#: static/xixbuild/app.js:414
+msgid "Our market"
+msgstr "Наш маркет"
+
+#: static/xixbuild/app.js:414
+msgid "character with token"
+msgstr "персонаж с токеном"
+
+#: static/xixbuild/app.js:416
+msgid "Hulls"
+msgstr "Корпуса"
+
+#: static/xixbuild/app.js:418
+msgid "Save"
+msgstr "Сохранить"
+
+#: static/xixbuild/app.js:418
+msgid "Saved"
+msgstr "Сохранено"
+
+#: static/xixbuild/app.js:425
+msgid "Could not read the number in the marked fields"
+msgstr "Не понял число в отмеченных полях"
+
+#: static/xixbuild/app.js:572
+msgid ""
+"The %(name)s token is not valid: greyed-out \"on the market\" rows do not "
+"work."
+msgstr ""
+"Токен %(name)s недействителен: серые строки «есть на маркете» не работают."
+
+#: static/xixbuild/app.js:572
+msgid "Refresh token"
+msgstr "Обновить токен"

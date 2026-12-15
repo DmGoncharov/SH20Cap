@@ -1,0 +1,598 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 08:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: admin.py:14
+msgid "Ship name in English, as in the game"
+msgstr "Название корабля по-английски, как в игре"
+
+#: admin.py:20
+msgid "No such item in the SDE"
+msgstr "Такого предмета в SDE нет"
+
+#: admin.py:22 services.py:367
+msgid "This ship is already in the list"
+msgstr "Этот корабль уже в списке"
+
+#: admin.py:77
+msgid "What it does"
+msgstr "Что делает"
+
+#: apps.py:8 auth_hooks.py:12 templates/xixbuild/index.html:4
+#: templates/xixbuild/index.html:5
+msgid "Construction, orders"
+msgstr "Стройка, заказы"
+
+#: market.py:81
+msgid "our market is not set"
+msgstr "наш маркет не задан"
+
+#: market.py:82
+#, python-brace-format
+msgid "no token of {name} with access to the citadel market"
+msgstr "нет токена {name} с правом на рынок цитадели"
+
+#: market.py:83
+#, python-brace-format
+msgid "{n} items on the market"
+msgstr "на маркете позиций: {n}"
+
+#: market.py:84
+msgid "the market did not respond"
+msgstr "маркет не ответил"
+
+#: models.py:14
+msgid "permissions"
+msgstr "права"
+
+#: models.py:25
+msgid ""
+"1 = in Management, those with the right to change prices can add new ships "
+"themselves; 0 = only here in Admin"
+msgstr ""
+"1 = в «Управлении» тот, у кого право менять цены, сам добавляет новые "
+"корабли; 0 = только здесь, в «Администраторе»"
+
+#: models.py:26
+msgid "Region of the reference market for \"JS + logistic\" (The Forge)"
+msgstr "Регион эталонного маркета для «JS + logistic» (The Forge)"
+
+#: models.py:27
+msgid "Station of the reference market (Jita 4-4)"
+msgstr "Станция эталонного маркета (Jita 4-4)"
+
+#: models.py:31
+msgid ""
+"Set in Management: modules from this volume (m³) are offered on the ship page"
+msgstr "Задаётся в «Управлении»: модули от этого объёма (м³) предлагаются на странице корабля"
+
+#: models.py:32
+msgid "Set in Management: logistics, ISK per m³"
+msgstr "Задаётся в «Управлении»: доставка, ISK за м³"
+
+#: models.py:33
+msgid "Set in Management: our market citadel"
+msgstr "Задаётся в «Управлении»: цитадель нашего маркета"
+
+#: models.py:34
+msgid "Set in Management: character whose token reads our market"
+msgstr "Задаётся в «Управлении»: персонаж, чьим токеном читается наш маркет"
+
+#: models.py:35
+msgid "Set in Management: account that saved the character (its token only)"
+msgstr "Задаётся в «Управлении»: аккаунт, сохранивший персонажа (берётся только его токен)"
+
+#: models.py:40
+msgid "Key"
+msgstr "Ключ"
+
+#: models.py:41
+msgid "Value"
+msgstr "Значение"
+
+#: models.py:44
+msgid "setting"
+msgstr "настройка"
+
+#: models.py:45
+msgid "Settings"
+msgstr "Настройки"
+
+#: models.py:61
+msgid "DREADNOUGHTS"
+msgstr "ДРЕДЫ"
+
+#: models.py:61
+msgid "CARRIERS"
+msgstr "КАРРИЕРЫ"
+
+#: models.py:61
+msgid "FORCE AUXILIARIES"
+msgstr "ФАКСЫ"
+
+#: models.py:61
+msgid "OTHER"
+msgstr "ПРОЧЕЕ"
+
+#: models.py:63 models.py:84 models.py:107 models.py:157
+msgid "Type ID"
+msgstr "Type ID"
+
+#: models.py:64
+msgid "Ship"
+msgstr "Корабль"
+
+#: models.py:65
+msgid "Format"
+msgstr "Формат"
+
+#: models.py:66
+msgid "Price, ISK"
+msgstr "Цена, ISK"
+
+#: models.py:67
+msgctxt "xixbuild"
+msgid "Note"
+msgstr "Пометка"
+
+#: models.py:68
+msgid "On sale"
+msgstr "В продаже"
+
+#: models.py:69
+msgid "Order"
+msgstr "Порядок"
+
+#: models.py:73
+msgid "hull"
+msgstr "корпус"
+
+#: models.py:74
+msgid "Hulls"
+msgstr "Корпуса"
+
+#: models.py:81
+msgid "Order number"
+msgstr "Заказ"
+
+#: models.py:82
+msgid "Customer account"
+msgstr "Аккаунт заказчика"
+
+#: models.py:83
+msgid "Customer"
+msgstr "Заказчик"
+
+#: models.py:85
+msgid "Item"
+msgstr "Наименование"
+
+#: models.py:86
+msgid "Module without a ship"
+msgstr "Модуль без корабля"
+
+#: models.py:87
+msgctxt "xixbuild"
+msgid "Fit"
+msgstr "Фит"
+
+#: models.py:88
+msgid "Qty"
+msgstr "Кол-во"
+
+#: models.py:89
+msgid "Hull per unit, ISK"
+msgstr "Корпус за шт., ISK"
+
+#: models.py:90
+msgid "Needed by"
+msgstr "Нужен к"
+
+#: models.py:91
+msgid "Alliance tax, %"
+msgstr "Алли налог, %"
+
+#: models.py:92
+msgctxt "xixbuild"
+msgid "Created"
+msgstr "Создан"
+
+#: models.py:96
+msgctxt "xixbuild"
+msgid "order"
+msgstr "заказ"
+
+#: models.py:97 templates/xixbuild/index.html:9
+msgid "Orders"
+msgstr "Заказы"
+
+#: models.py:108 models.py:158
+msgid "Line item"
+msgstr "Позиция"
+
+#: models.py:109
+msgid "Slot"
+msgstr "Слот"
+
+#: models.py:110
+msgid "Per ship"
+msgstr "Штук на корабль"
+
+#: models.py:111
+msgid "Unit volume, m³"
+msgstr "Объём штуки, м³"
+
+#: models.py:115
+msgid "fit line"
+msgstr "позиция состава"
+
+#: models.py:116
+msgid "Fit lines"
+msgstr "Состав"
+
+#: models.py:126
+msgid "Building"
+msgstr "В стройке"
+
+#: models.py:126 models.py:135
+msgid "Contract issued"
+msgstr "Контракт выставлен"
+
+#: models.py:126 models.py:136 models.py:153
+msgid "Accepted"
+msgstr "Принят"
+
+#: models.py:129
+msgid "Builder account"
+msgstr "Аккаунт строителя"
+
+#: models.py:130
+msgid "Builder"
+msgstr "Строитель"
+
+#: models.py:131 models.py:159 services.py:30
+msgid "Quantity"
+msgstr "Количество"
+
+#: models.py:132
+msgid "Builder assembles the fit"
+msgstr "Фит собирает сам строитель"
+
+#: models.py:133 models.py:167
+msgid "Stage"
+msgstr "Этап"
+
+#: models.py:134
+msgid "Taken"
+msgstr "Взят"
+
+#: models.py:140
+msgid "order part"
+msgstr "часть заказа"
+
+#: models.py:141
+msgid "Order parts"
+msgstr "Части"
+
+#: models.py:151
+msgid "built"
+msgstr "сварил"
+
+#: models.py:151
+msgid "delivered"
+msgstr "привёз"
+
+#: models.py:153
+msgid "In assembly"
+msgstr "В сборке"
+
+#: models.py:153
+msgid "Contract to builder"
+msgstr "Контракт строителю"
+
+#: models.py:156
+msgid "Fit line"
+msgstr "Строка состава"
+
+#: models.py:160
+msgid "Supplier account"
+msgstr "Аккаунт сборщика"
+
+#: models.py:161
+msgid "Supplier"
+msgstr "Сборщик"
+
+#: models.py:163
+msgid "Source"
+msgstr "Источник"
+
+#: models.py:164
+msgid "Price per unit, ISK"
+msgstr "Цена за шт., ISK"
+
+#: models.py:165
+msgid "Market price per unit, ISK"
+msgstr "Цена маркета за шт., ISK"
+
+#: models.py:166
+msgid "Logistics per unit, ISK"
+msgstr "Доставка за шт., ISK"
+
+#: models.py:168
+msgid "Entered"
+msgstr "Внесено"
+
+#: models.py:172
+msgid "part modules"
+msgstr "модули к части"
+
+#: models.py:173
+msgid "Part modules"
+msgstr "Модули к частям"
+
+#: models.py:184
+msgid "Amount, ISK"
+msgstr "Сумма, ISK"
+
+#: models.py:186
+msgid "Paid"
+msgstr "Оплачено"
+
+#: models.py:187
+msgid "Payment note"
+msgstr "Отметка"
+
+#: models.py:190
+msgid "tax"
+msgstr "налог"
+
+#: models.py:191
+msgid "Alliance tax"
+msgstr "Алли налог"
+
+#: services.py:30
+#, python-brace-format
+msgid "{what}: invalid number"
+msgstr "{what}: неверное число"
+
+#: services.py:42
+msgid "The order is empty"
+msgstr "В заказе пусто"
+
+#: services.py:49
+msgid "The \"Needed by\" date is not recognized"
+msgstr "Дата «Нужен к» не распознана"
+
+#: services.py:51
+msgid "The \"Needed by\" date has already passed"
+msgstr "Дата «Нужен к» уже прошла"
+
+#: services.py:77 services.py:91
+msgid "Order line not recognized"
+msgstr "Позиция заказа не распознана"
+
+#: services.py:83
+msgid "This module is no longer in the shop, remove it from the order"
+msgstr "Этого модуля в витрине больше нет, убери его из заказа"
+
+#: services.py:87
+msgid "This hull is no longer for sale, remove it from the order"
+msgstr "Этот корпус снят с продажи, убери его из заказа"
+
+#: services.py:96 services.py:104
+#, python-brace-format
+msgid "{ship}: the fit has changed, pick the modules again"
+msgstr "{ship}: фит изменился, выбери модули заново"
+
+#: services.py:138
+msgid "Enter how many you take"
+msgstr "Впиши, сколько штук берёшь"
+
+#: services.py:144
+msgid "The order has changed, reload the page"
+msgstr "Состав изменился, обнови страницу"
+
+#: services.py:147 services.py:290
+#, python-brace-format
+msgid "{name}: only {n} free"
+msgstr "{name}: свободно только {n}"
+
+#: services.py:160
+#, python-brace-format
+msgid "{name}: choose built or delivered"
+msgstr "{name}: укажи, сварил или привёз"
+
+#: services.py:162
+#, python-brace-format
+msgid "{name}: this is not built, delivery only"
+msgstr "{name}: это не строится, только доставка"
+
+#: services.py:163
+#, python-brace-format
+msgid "{name}, price"
+msgstr "{name}, цена"
+
+#: services.py:178
+msgid "Part"
+msgstr "Часть"
+
+#: services.py:180 services.py:348
+msgid "Order part not found"
+msgstr "Часть заказа не найдена"
+
+#: services.py:206 services.py:279
+msgid "Quantity not understood"
+msgstr "Не понял, сколько штук"
+
+#: services.py:208
+msgid "No permission to build"
+msgstr "Нет права строить"
+
+#: services.py:212
+msgid "Order not found"
+msgstr "Заказ не найден"
+
+#: services.py:218
+#, python-brace-format
+msgid "Only {n} free"
+msgstr "Свободно только {n}"
+
+#: services.py:226
+msgid "You can only return hulls under construction with no fit taken for them"
+msgstr "Вернуть можно только корпуса в стройке, под которые ещё не взят фит"
+
+#: services.py:245
+msgid "This is not your part of the order"
+msgstr "Это не твоя часть заказа"
+
+#: services.py:250
+msgid "Choose built or delivered, and the price"
+msgstr "Укажи, сварил или привёз, и цену"
+
+#: services.py:257 services.py:323 services.py:326
+msgid "The stage has already changed"
+msgstr "Этап уже изменён"
+
+#: services.py:283
+msgid "This fit is not yours"
+msgstr "Этот фит не твой"
+
+#: services.py:286
+msgid "No such module in the task"
+msgstr "Нет такого модуля в задаче"
+
+#: services.py:298
+#, python-brace-format
+msgid "{name}: you have fewer in progress"
+msgstr "{name}: у тебя в работе меньше"
+
+#: services.py:352
+msgid "This fit is not with you"
+msgstr "Этот фит не у тебя"
+
+#: services.py:361
+msgid "Adding ships here is turned off"
+msgstr "Добавление кораблей здесь выключено"
+
+#: services.py:365
+#, python-brace-format
+msgid "{name}: no such ship"
+msgstr "{name}: такого корабля нет"
+
+#: services.py:370 views.py:47
+msgid "Request not recognized"
+msgstr "Запрос не распознан"
+
+#: services.py:381
+#, python-brace-format
+msgid "{name}: not your character, only your own token can be used"
+msgstr "{name}: не твой персонаж, годится только токен своего"
+
+#: services.py:388
+msgid "Threshold"
+msgstr "Порог"
+
+#: services.py:390
+msgid "Logistics"
+msgstr "Доставка"
+
+#: services.py:394
+msgid "Citadel ID: digits only"
+msgstr "ID цитадели: только цифры"
+
+#: services.py:407
+msgid "Hull not found"
+msgstr "Корпус не найден"
+
+#: templates/xixbuild/index.html:8
+msgid "Shop"
+msgstr "Магазин"
+
+#: templates/xixbuild/index.html:10
+msgctxt "xixbuild"
+msgid "Fits"
+msgstr "Фиты"
+
+#: templates/xixbuild/index.html:11
+msgid "Management"
+msgstr "Управление"
+
+msgid "No permission"
+msgstr "Нет прав на это действие"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Admin"
+msgstr "Админка"
+
+msgid "Saved"
+msgstr "Сохранено"
+
+msgid "Taken away"
+msgstr "Забрано"
+
+msgid "Given"
+msgstr "Выдано"
+
+msgid "No such main character in the roster"
+msgstr "Такого мейна нет в ростере"
+
+msgid "The roster is not available"
+msgstr "Ростер недоступен"
+
+msgid "The roster is older than a day and a half"
+msgstr "Ростер старше полутора суток"
+
+msgid "Who is let in"
+msgstr "Кого пускать"
+
+msgid "Alliance of the main character, number of mains"
+msgstr "Альянс мейна и число мейнов"
+
+msgid "Roles"
+msgstr "Роли"
+
+msgid "Main character"
+msgstr "Мейн"
+
+msgid "Give"
+msgstr "Выдать"
+
+msgid "Take away"
+msgstr "Забрать"
+
+msgid "No roles given yet"
+msgstr "Ролей пока никому не выдано"
+
+msgid "Portal doctrine categories with the fits (comma separated)"
+msgstr "Категории доктрин портала с фитами (через запятую)"
+
+msgid "Those who change prices can add new ships in Management"
+msgstr "Кто меняет цены, может добавлять корабли в «Управлении»"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Fitter"
+msgstr "Сборщик фитов"
+
+msgid "Prices and settings"
+msgstr "Цены и настройки"
