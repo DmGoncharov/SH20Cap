@@ -75,7 +75,7 @@ def token_alert(user):
 
 
 def local_name():
-    return ""
+    return storage.get_setting("local_market_name", "").strip()
 
 
 def known_structures():

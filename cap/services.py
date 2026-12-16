@@ -421,6 +421,7 @@ def save_settings(user, data):
             if structure and not structure.isdigit():
                 raise Refused(_("Citadel ID: digits only"))
             storage.set_setting("local_market_id", structure, c)
+            storage.set_setting("local_market_name", str(data.get("title") or "").strip()[:100], c)
             storage.set_setting("local_market_character", str(data.get("who") or "").strip()[:100], c)
         for row in data.get("hulls") or []:
             hull = c.execute("SELECT * FROM hulls WHERE type_id=?", (row.get("id"),)).fetchone()
@@ -548,7 +549,7 @@ def state(user):
         data["hull_add"] = storage.get_setting("hull_add_enabled", "0").strip() == "1"
         data["heavy"] = catalog.heavy_threshold()
         data["freight"] = market.freight_rate()
-        data["local"] = {"id": storage.get_setting("local_market_id", ""), "who": storage.get_setting("local_market_character", ""),
+        data["local"] = {"id": storage.get_setting("local_market_id", ""), "title": market.local_name(), "who": storage.get_setting("local_market_character", ""),
                          "note": market.local_stock()[1],
                          "list": [{"id": str(i), "n": n} for i, n in market.known_structures()]}
         data["prices"] = [{"id": h["type_id"], "ship": h["name"], "kind": h["kind"], "price": h["price"], "note": h["note"],

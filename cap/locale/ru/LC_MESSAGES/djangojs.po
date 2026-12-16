@@ -645,3 +645,9 @@ msgstr ""
 #: static/xixbuild/app.js:572
 msgid "Refresh token"
 msgstr "Обновить токен"
+
+msgid "Structure ID"
+msgstr "ID структуры"
+
+msgid "Name"
+msgstr "Название"

@@ -417,7 +417,7 @@ function manageView() {
     : `<div class="d-flex flex-wrap align-items-start gap-4">${KINDS.filter(k=>S.prices.some(p=>p.kind===k)).map(group).join('')}</div>`) + addHull();
   const modules = () => `<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span>${gettext('On the ship page offer modules from')}</span>${field('xb-heavy',S.heavy,'text-end',100)}<span>${gettext('m³ per unit')}</span></div>
     <div class="d-flex flex-wrap align-items-center gap-2"><span>${gettext('Logistics in "JS + logistic"')}</span>${field('xb-freight',money(S.freight),'text-end',120,true)}<span>${gettext('ISK per m³')}</span></div>
-    <div class="d-flex flex-wrap align-items-center gap-2 mt-3"><span>${gettext('Our market')}</span>${S.local.list.length ? `<select class="form-select form-select-sm field" id="xb-local" style="width:300px" data-in="dirty"><option value="">—</option>${S.local.list.map(x=>`<option value="${x.id}" ${x.id===S.local.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>` : field('xb-local',S.local.id,'text-end',170)}<span>${gettext('character with token')}</span>${field('xb-who',S.local.who,'',170)}</div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3"><span>${gettext('Our market')}</span>${field('xb-title',S.local.title,'',230).replace('<input ','<input placeholder="'+gettext('Name')+'" ')}${S.local.list.length ? `<select class="form-select form-select-sm field" id="xb-local" style="width:300px" data-in="dirty"><option value="">—</option>${S.local.list.map(x=>`<option value="${x.id}" ${x.id===S.local.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>` : field('xb-local',S.local.id,'text-end',170).replace('<input ','<input inputmode="numeric" placeholder="'+gettext('Structure ID')+'" ')}<span>${gettext('character with token')}</span>${field('xb-who',S.local.who,'',170)}</div>
     <div class="small text-body-secondary mt-1">${esc(S.local.note)}</div>`;
   return `<div class="d-flex flex-wrap gap-2 mb-3">${[['hulls',gettext('Hulls')],['modules',gettext('Modules')]].map(([k,t])=>`<button class="${pill(section===k)}" data-do="section" data-a="${k}">${t}</button>`).join('')}</div>
   <div class="card" style="width:fit-content;max-width:100%"><div class="card-body overflow-auto">${section==='hulls'?hulls():modules()}</div>
@@ -426,7 +426,7 @@ function manageView() {
 async function save() {
   let bad = 0;
   const read = id => { const el = document.getElementById(id), n = parseNumber(el.value); el.classList.toggle('is-invalid', n===null); if (n===null) bad++; return n; };
-  const body = section === 'modules' ? {heavy: read('xb-heavy'), freight: read('xb-freight'), local: document.getElementById('xb-local').value.trim(), who: document.getElementById('xb-who').value.trim()} : {hulls: S.prices.map(p => ({id:p.id, price:read('xb-hp'+p.id),
+  const body = section === 'modules' ? {heavy: read('xb-heavy'), freight: read('xb-freight'), local: document.getElementById('xb-local').value.trim(), title: document.getElementById('xb-title').value.trim(), who: document.getElementById('xb-who').value.trim()} : {hulls: S.prices.map(p => ({id:p.id, price:read('xb-hp'+p.id),
     note:document.getElementById('xb-hn'+p.id).value, on:document.getElementById('xb-hs'+p.id).checked}))};
   if (bad) { document.getElementById('xb-saved').textContent = gettext('Could not read the number in the marked fields'); return; }
   if (await call('settings/', body)) { saved = true; draw(); }
