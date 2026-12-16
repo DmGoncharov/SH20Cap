@@ -26,7 +26,7 @@ def portal_categories():
 ROLE_LABELS = {"build": "Builder", "fits": "Fitter", "settings": "Prices and settings"}
 
 
-def render(csrf, message=""):
+def render(csrf, message="", prefix="/cap"):
     esc = html.escape
     allowed = identity.allowed_alliances()
     counts = identity.alliance_counts()
@@ -59,7 +59,7 @@ def render(csrf, message=""):
     for main_id, roles in held.items():
         name = identity.name_of(main_id) or fallback.get(main_id) or str(main_id)
         buttons = "".join(
-            f'<form method="post" action="/cap/admin/role" class="d-inline">'
+            f'<form method="post" action="{prefix}/admin/role" class="d-inline">'
             f'<input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="main" value="{main_id}">'
             f'<input type="hidden" name="role" value="{r}"><input type="hidden" name="do" value="revoke">'
             f'<button class="btn btn-sm btn-outline-secondary me-1" title="{esc(_("Take away"))}">{esc(_(ROLE_LABELS[r]))} ×</button></form>'
@@ -71,16 +71,16 @@ def render(csrf, message=""):
     stale = "" if age is None or age < 36 else f'<div class="alert alert-warning py-2">{esc(_("The roster is older than a day and a half"))}</div>'
     return f"""{note}{stale}
 <div class="d-flex flex-wrap align-items-start gap-5">
-<div style="width:fit-content;min-width:300px;max-width:100%"><form method="post" action="/cap/admin/alliances"><input type="hidden" name="csrf" value="{csrf}">
+<div style="width:fit-content;min-width:300px;max-width:100%"><form method="post" action="{prefix}/admin/alliances"><input type="hidden" name="csrf" value="{csrf}">
 <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">{esc(_("Who is let in"))}</h5>
 <button class="btn btn-sm btn-primary">{esc(_("Save"))}</button></div>
 <div class="text-secondary small mb-1">{esc(_("Alliance of the main character, number of mains"))}</div>{rows}</form></div>
 <div style="width:520px;max-width:100%"><h5>{esc(_("Roles"))}</h5>
-<form method="post" action="/cap/admin/role" class="d-flex gap-2 mb-3"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="do" value="grant">
+<form method="post" action="{prefix}/admin/role" class="d-flex gap-2 mb-3"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="do" value="grant">
 <input class="form-control form-control-sm" style="width:200px" name="who" list="mains" placeholder="{esc(_("Main character"))}" autocomplete="off" required>
 <datalist id="mains">{options}</datalist><select class="form-select form-select-sm" name="role" style="width:auto">{role_options}</select>
 <button class="btn btn-sm btn-primary">{esc(_("Give"))}</button></form>{people or f'<div class="text-secondary">{esc(_("No roles given yet"))}</div>'}</div>
-<div style="width:520px;max-width:100%"><form method="post" action="/cap/admin/settings"><input type="hidden" name="csrf" value="{csrf}">
+<div style="width:520px;max-width:100%"><form method="post" action="{prefix}/admin/settings"><input type="hidden" name="csrf" value="{csrf}">
 <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">{esc(_("Settings"))}</h5>
 <button class="btn btn-sm btn-primary">{esc(_("Save"))}</button></div>
 <div class="mb-2">{esc(_("Portal doctrine categories with the fits"))}</div>{category_rows}

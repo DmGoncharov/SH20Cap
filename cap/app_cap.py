@@ -1,4 +1,4 @@
-"""SH20Cap: alliance capital shop, served under /cap behind SH20.
+"""SH20Cap: alliance capital shop, served under /cap behind SH20, or at the root of its own address (SH20_CAP_PREFIX="").
 Separate process, own session cookie, never opens sh20.db. Run: python -m cap.app_cap"""
 import html
 import json
@@ -20,7 +20,9 @@ load_dotenv(os.path.join(SH20_DIR, ".env"))
 from engine import eve_sso_coop as sso  # noqa: E402
 from cap import access, admin_page, i18n, identity, services, storage  # noqa: E402
 
-PREFIX = "/cap"
+PREFIX = os.environ.get("SH20_CAP_PREFIX", "/cap").rstrip("/")
+COOKIE_PATH = PREFIX or "/"
+HOST = os.environ.get("SH20_CAP_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SH20_CAP_PORT", "5200"))
 STATE_PREFIX = "cap."
 ADMIN_CID = os.environ.get("EVE_CHARACTER_ID")
@@ -29,7 +31,7 @@ STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 app = Flask(__name__, static_folder=None)
 app.secret_key = storage.secret_key()
-app.config.update(SESSION_COOKIE_NAME="sh20cap", SESSION_COOKIE_PATH=PREFIX, SESSION_COOKIE_SAMESITE="Lax",
+app.config.update(SESSION_COOKIE_NAME="sh20cap", SESSION_COOKIE_PATH=COOKIE_PATH, SESSION_COOKIE_SAMESITE="Lax",
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SECURE=SECURE, PERMANENT_SESSION_LIFETIME=timedelta(days=365))
 
 
@@ -161,7 +163,6 @@ def page_top(user, csrf):
 
 
 @app.route(PREFIX + "/")
-@app.route(PREFIX)
 def home():
     user = current_user()
     if not user:
@@ -171,6 +172,10 @@ def home():
                                f"<p><a href='{PREFIX}/logout'>Выйти</a></p>")
     state = json.dumps(services.state(user), ensure_ascii=False).replace("</", "<\\/")
     return page_top(user, None) + SHOP.format(lang=i18n.get_lang(), p=PREFIX, csrf=csrf_token(), state=state)
+
+
+if PREFIX:
+    app.add_url_rule(PREFIX, "home_bare", home)
 
 
 def admin_only():
@@ -193,7 +198,7 @@ def back(message):
 @app.route(PREFIX + "/admin")
 def admin():
     admin_only()
-    return page_top(current_user(), None) + admin_page.render(csrf_token(), session.pop("msg", "")) + "</div></body></html>"
+    return page_top(current_user(), None) + admin_page.render(csrf_token(), session.pop("msg", ""), PREFIX) + "</div></body></html>"
 
 
 @app.route(PREFIX + "/admin/alliances", methods=["POST"])
@@ -327,7 +332,7 @@ def api_settings(user, data):
 def login():
     state = STATE_PREFIX + secrets.token_urlsafe(16)
     resp = redirect(sso.build_login_url(state, purpose="site_login"))
-    resp.set_cookie("cap_sso_state", state, max_age=300, httponly=True, secure=SECURE, samesite="Lax", path=PREFIX)
+    resp.set_cookie("cap_sso_state", state, max_age=300, httponly=True, secure=SECURE, samesite="Lax", path=COOKIE_PATH)
     return resp
 
 
@@ -352,7 +357,7 @@ def sso_callback():
     session.permanent = True
     session.update(cid=cid, main_id=main_id, name=main_name, allowed=allowed)
     resp = redirect(PREFIX + "/")
-    resp.delete_cookie("cap_sso_state", path=PREFIX)
+    resp.delete_cookie("cap_sso_state", path=COOKIE_PATH)
     return resp
 
 
@@ -370,4 +375,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=PORT)
+    app.run(host=HOST, port=PORT)
