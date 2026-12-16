@@ -12,7 +12,6 @@ MAX_PRICE = 10**15
 BUILDING, CONTRACT, ACCEPTED = 1, 2, 3
 S_WORKING, S_CONTRACT, S_ACCEPTED = 1, 2, 3
 BUILT, HAULED = "built", "hauled"
-KINDS = ("DREAD", "CARRIER", "FAX", "OTHER")
 
 
 class Refused(Exception):
@@ -40,7 +39,7 @@ def next_number(c, day):
 
 
 def need(user, right):
-    if not user["rights"][right]:
+    if not user["rights"].get(right):
         raise Refused(_("No permission"))
 
 
@@ -389,16 +388,14 @@ def quote(user, part_id):
 
 
 def add_hull(user, data):
-    """A new hull from Management; works only when enabled in settings."""
-    need(user, "settings")
-    if storage.get_setting("hull_add_enabled", "0").strip() != "1":
-        raise Refused(_("Adding ships here is turned off"))
+    """A new hull from Management: administrator only."""
+    need(user, "admin")
     name = str(data.get("name") or "").strip()
     ship = catalog.ship_by_name(name) if name else None
     if not ship:
         raise Refused(_("{name}: no such ship").format(name=name or "—"))
     kind = data.get("kind")
-    if kind not in KINDS:
+    if kind not in catalog.KINDS:
         raise Refused(_("Request not recognized"))
     price = whole(data.get("price"), 0, MAX_PRICE, ship["name"])
     with storage.tx() as c:
@@ -681,12 +678,12 @@ def state(user):
         data["market"] = market.local_name()
     data["token_alert"] = market.token_alert(user)
     if may["settings"]:
-        data["hull_add"] = storage.get_setting("hull_add_enabled", "0").strip() == "1"
+        data["hull_add"] = bool(may.get("admin"))
         data["heavy"] = catalog.heavy_threshold()
         data["freight"] = market.freight_rate()
         data["local"] = {"id": storage.get_setting("local_market_id", ""), "title": market.local_name(), "who": storage.get_setting("local_market_character", ""),
                          "note": market.local_stock()[1],
                          "list": [{"id": str(i), "n": n} for i, n in market.known_structures()]}
-        data["prices"] = [{"id": h["type_id"], "ship": h["name"], "kind": h["kind"], "price": h["price"], "note": h["note"],
+        data["prices"] = [{"id": h["type_id"], "ship": h["name"], "kind": catalog.kind_of(h["kind"]), "price": h["price"], "note": h["note"],
                           "on": bool(h["on_sale"])} for h in hulls]
     return data

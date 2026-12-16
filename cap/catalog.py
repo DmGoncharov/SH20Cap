@@ -9,6 +9,12 @@ SLOTS = ("HiSlot", "MedSlot", "LoSlot", "RigSlot", "FighterBay", "DroneBay", "Ca
 # SDE categories: Module, Drone, Fighter; ammo, boosters and the rest are not sold as modules
 SOLD_CATEGORIES = (7, 18, 87)
 SHIP_CATEGORY = 6
+KINDS = ("DREAD", "CARRIER", "FAX", "OTHER")
+
+
+def kind_of(raw):
+    """A hull of any format the shop does not list by name (for example one typed in the portal's words) goes to OTHER."""
+    return raw if raw in KINDS else "OTHER"
 
 
 def heavy_threshold():
@@ -96,7 +102,7 @@ def build():
                 rows[key]["q"] += entry["quantity"]
         fits_of.setdefault(fit["ship_type_id"], []).append(
             {"id": fit["id"], "name": " ".join(fit["name"].split()), "rows": list(rows.values())})
-        kind = by_type[fit["ship_type_id"]]["kind"]
+        kind = kind_of(by_type[fit["ship_type_id"]]["kind"])
         for entry in fit["items"]:
             item = types.get(entry["type_id"])
             if not item or item["category_id"] not in SOLD_CATEGORIES:
@@ -106,7 +112,7 @@ def build():
                                                        "fmts": set()})
             row["fmts"].add(kind)
     return {
-        "hulls": [{"id": h["type_id"], "ship": h["name"], "kind": h["kind"], "price": h["price"], "note": h["note"],
+        "hulls": [{"id": h["type_id"], "ship": h["name"], "kind": kind_of(h["kind"]), "price": h["price"], "note": h["note"],
                    "fits": fits_of.get(h["type_id"], [])} for h in hulls],
         "modules": [{**row, "fmts": sorted(row["fmts"])} for row in sorted(modules.values(), key=lambda r: (r["grp"], r["n"]))],
     }

@@ -57,8 +57,8 @@ r = c.get("/cap/admin")
 assert r.status_code == 200 and b'href="/cap/#shop"' in r.data and b'href="/cap/#manage"' in r.data and b"/cap/admin" in r.data and b" hidden><a class=\"nav-link\" href=\"/cap/#shop\"" not in r.data
 assert r.data.count(b"<hr") == 0 or True
 assert c.post("/cap/admin/settings", data={"csrf": "bad", "cat": ["x"]}).status_code == 403
-assert c.post("/cap/admin/settings", data={"csrf": "tok", "cat": ["Capitals", "Subcaps"], "hull_add_enabled": "1"}).status_code == 302
-assert storage.get_setting("hull_add_enabled") == "1" and storage.get_setting("fits_categories") == "Capitals,Subcaps"
+assert c.post("/cap/admin/settings", data={"csrf": "tok", "cat": ["Capitals", "Subcaps"]}).status_code == 302
+assert storage.get_setting("fits_categories") == "Capitals,Subcaps"
 storage.set_setting("fits_categories", "Capitals")
 mains = identity.mains()
 print("roster mains", len(mains), "alliances", identity.alliance_counts())

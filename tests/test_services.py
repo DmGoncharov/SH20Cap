@@ -111,6 +111,7 @@ nobody = user(8, "Nobody", order=False)
 refused(services.create_orders, nobody, [{"id": 100, "count": 1}], "")
 refused(services.save_settings, buyer, {"heavy": 1})
 refused(services.add_hull, buyer, {"name": "Moros", "kind": "DREAD", "price": 1})
+refused(services.add_hull, user(11, "Pricer", settings=True), {"name": "Moros", "kind": "DREAD", "price": 1})
 refused(services.fit_advance, buyer, 1, 1, {})
 print("7b rights enforced in services")
 
@@ -175,4 +176,8 @@ with storage.tx() as c:
 services.save_settings(admin, {"heavy": 600, "freight": 1250, "hulls": [{"id": 100, "price": 7, "note": "x", "on": True}]})
 st = services.state(admin)
 assert st["prices"][0]["price"] == 7 and st["freight"] == 1250
+assert catalog.kind_of("ПРОЧЕЕ") == "OTHER" and catalog.kind_of("DREAD") == "DREAD" and catalog.kind_of("") == "OTHER"
+with storage.tx() as c:
+    c.execute("INSERT INTO hulls (type_id, name, kind, price) VALUES (28606, 'Orca', 'ПРОЧЕЕ', 1)")
+assert {p["ship"]: p["kind"] for p in services.state(admin)["prices"]}["Orca"] == "OTHER"
 print("8 settings ok; ALL PASSED")

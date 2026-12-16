@@ -208,7 +208,6 @@ def admin_alliances():
 def admin_settings():
     admin_form()
     storage.set_setting("fits_categories", ",".join(x.strip() for x in request.form.getlist("cat") if x.strip())[:400])
-    storage.set_setting("hull_add_enabled", "1" if request.form.get("hull_add_enabled") == "1" else "0")
     return back(i18n._("Saved"))
 
 
@@ -313,7 +312,7 @@ def api_delorders(user, data):
 
 
 @app.route(PREFIX + "/api/addhull/", methods=["POST"])
-@action("settings")
+@action("admin")
 def api_addhull(user, data):
     services.add_hull(user, data)
 

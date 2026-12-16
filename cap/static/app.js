@@ -408,7 +408,7 @@ function manageView() {
     ${S.prices.filter(p=>p.kind===k).map(p=>`<tr><td class="text-nowrap"><img class="rounded me-1" src="${render(p.id,64)}" alt=""><b>${esc(p.ship)}</b></td>
       <td>${field('xb-hp'+p.id,money(p.price),'text-end',118,true)}</td><td>${field('xb-hn'+p.id,p.note,'',90)}</td>
       <td class="text-center"><input class="form-check-input" type="checkbox" id="xb-hs${p.id}" ${p.on?'checked':''} data-in="dirty"></td></tr>`).join('')}</tbody></table></div>`;
-  // новый корабль прямо отсюда: только если включено в «Администраторе» (настройка hull_add_enabled)
+  // новый корабль прямо отсюда: только администратору
   const addHull = () => !S.hull_add ? '' : `<div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top"><span>${gettext('Add a ship')}</span>
     <input class="form-control form-control-sm field" id="xb-nn" style="width:200px" placeholder="${gettext('name in English')}" aria-label="${gettext('Ship')}">
     <select class="form-select form-select-sm field" id="xb-nk" style="width:auto" aria-label="${gettext('Format')}">${KINDS.map(k=>`<option value="${k}">${TITLE[k]}</option>`).join('')}</select>

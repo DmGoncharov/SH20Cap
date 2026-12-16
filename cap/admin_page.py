@@ -70,20 +70,19 @@ def render(csrf, message=""):
     note = f'<div class="alert alert-info py-2">{esc(message)}</div>' if message else ""
     stale = "" if age is None or age < 36 else f'<div class="alert alert-warning py-2">{esc(_("The roster is older than a day and a half"))}</div>'
     return f"""{note}{stale}
-<div class="row g-4">
-<div class="col-12 col-xl-4"><form method="post" action="/cap/admin/alliances"><input type="hidden" name="csrf" value="{csrf}">
+<div class="d-flex flex-wrap align-items-start gap-5">
+<div style="width:fit-content;min-width:300px;max-width:100%"><form method="post" action="/cap/admin/alliances"><input type="hidden" name="csrf" value="{csrf}">
 <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">{esc(_("Who is let in"))}</h5>
 <button class="btn btn-sm btn-primary">{esc(_("Save"))}</button></div>
 <div class="text-secondary small mb-1">{esc(_("Alliance of the main character, number of mains"))}</div>{rows}</form></div>
-<div class="col-12 col-xl-4"><h5>{esc(_("Roles"))}</h5>
+<div style="width:520px;max-width:100%"><h5>{esc(_("Roles"))}</h5>
 <form method="post" action="/cap/admin/role" class="d-flex gap-2 mb-3"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="do" value="grant">
-<input class="form-control form-control-sm" name="who" list="mains" placeholder="{esc(_("Main character"))}" autocomplete="off" required>
-<datalist id="mains">{options}</datalist><select class="form-select form-select-sm" name="role" style="max-width:200px">{role_options}</select>
+<input class="form-control form-control-sm" style="width:200px" name="who" list="mains" placeholder="{esc(_("Main character"))}" autocomplete="off" required>
+<datalist id="mains">{options}</datalist><select class="form-select form-select-sm" name="role" style="width:auto">{role_options}</select>
 <button class="btn btn-sm btn-primary">{esc(_("Give"))}</button></form>{people or f'<div class="text-secondary">{esc(_("No roles given yet"))}</div>'}</div>
-<div class="col-12 col-xl-4"><h5>{esc(_("Settings"))}</h5>
-<form method="post" action="/cap/admin/settings"><input type="hidden" name="csrf" value="{csrf}">
+<div style="width:520px;max-width:100%"><form method="post" action="/cap/admin/settings"><input type="hidden" name="csrf" value="{csrf}">
+<div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">{esc(_("Settings"))}</h5>
+<button class="btn btn-sm btn-primary">{esc(_("Save"))}</button></div>
 <div class="mb-2">{esc(_("Portal doctrine categories with the fits"))}</div>{category_rows}
-<label class="d-flex gap-2 mb-2"><input type="checkbox" name="hull_add_enabled" value="1"{chk(storage.get_setting('hull_add_enabled') == '1')}>
-{esc(_("Those who change prices can add new ships in Management"))}</label>
-<button class="btn btn-sm btn-primary">{esc(_("Save"))}</button></form></div>
+</form></div>
 </div>"""
