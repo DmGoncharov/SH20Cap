@@ -602,3 +602,13 @@ msgstr "Категории доктрин портала с фитами"
 
 msgid "The portal categories are not available"
 msgstr "Категории портала сейчас недоступны"
+
+msgid "order book snapshot is not available"
+msgstr "снимок ордеров недоступен"
+
+msgid "no order book snapshot for this structure"
+msgstr "по этой структуре нет снимка ордеров"
+
+msgid "items on sale on our market: {n}"
+msgstr "предметов в продаже на нашем маркете: {n}"
+

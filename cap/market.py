@@ -1,5 +1,7 @@
 """Price reference for a module: lowest sell order in the reference market (ESI) plus delivery by volume."""
 import logging
+import os
+import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -64,10 +66,30 @@ def references(type_ids, sizes):
     return {i: (sells[i], round(sizes.get(i, 0) * rate)) for i in ids}
 
 
-# our market (citadel): what is already sold on the spot; token reading comes with the token module
+# our market (citadel): what is already sold on the spot. The order book is the snapshot SH20 already pulls
+# (table structure_market_orders, filled with its own token); here it is only read, nothing is requested from ESI
+def _snapshot_path():
+    return os.path.join(os.environ.get("SH20_DIR", ""), "sh20.db")
+
+
 def local_stock():
-    """(set of type_id, note) for items listed on our market; empty until a market and a token are set."""
-    return set(), _("our market is not set")
+    """(set of type_id sold on our market, note); empty with an explanation when no market is set or no snapshot exists."""
+    structure = storage.get_setting("local_market_id", "").strip()
+    if not structure.isdigit():
+        return set(), _("our market is not set")
+    try:
+        db = sqlite3.connect("file:" + _snapshot_path() + "?mode=ro", uri=True, timeout=5)
+        try:
+            rows = db.execute("SELECT DISTINCT type_id FROM structure_market_orders "
+                              "WHERE structure_id=? AND is_buy_order=0 AND volume_remain>0", (int(structure),)).fetchall()
+        finally:
+            db.close()
+    except sqlite3.Error:
+        logger.warning("order book snapshot is not readable", exc_info=True)
+        return set(), _("order book snapshot is not available")
+    if not rows:
+        return set(), _("no order book snapshot for this structure")
+    return {r[0] for r in rows}, _("items on sale on our market: {n}").format(n=len(rows))
 
 
 def token_alert(user):
