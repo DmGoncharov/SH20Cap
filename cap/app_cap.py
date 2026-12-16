@@ -26,7 +26,8 @@ HOST = os.environ.get("SH20_CAP_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SH20_CAP_PORT", "5200"))
 STATE_PREFIX = "cap."
 ADMIN_CID = os.environ.get("EVE_CHARACTER_ID")
-SECURE = bool(ADMIN_CID)
+# cookies only over https: always when the process is reachable from other machines, not only when the admin id is set
+SECURE = bool(ADMIN_CID) or HOST not in ("127.0.0.1", "localhost")
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 app = Flask(__name__, static_folder=None)
@@ -40,6 +41,19 @@ def _language():
     i18n.set_lang(session.get("lang") or request.accept_languages.best_match(["ru", "en"]) or "en")
 
 
+@app.after_request
+def _headers(resp):
+    """Never framed by another site, no type guessing, no referrer to other sites; pages and data are not kept by browsers or proxies."""
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "same-origin"
+    if SECURE:
+        resp.headers["Strict-Transport-Security"] = "max-age=31536000"
+    if not request.path.startswith(PREFIX + "/static/"):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.before_request
 def _same_site():
     if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("Sec-Fetch-Site") == "cross-site":
@@ -49,6 +63,52 @@ def _same_site():
 def page(title, body):
     return (f"<!doctype html><html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>{html.escape(title)}</title></head><body style='font-family:sans-serif;margin:16px'>{body}</body></html>")
+
+
+ART = """<svg viewBox="0 0 640 230" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="neb" cx="62%" cy="45%" r="60%"><stop offset="0" stop-color="#27406b" stop-opacity=".55"/><stop offset="1" stop-color="#0b1020" stop-opacity="0"/></radialGradient>
+<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d98a8"/><stop offset=".5" stop-color="#4b5565"/><stop offset="1" stop-color="#262c37"/></linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a4252"/><stop offset="1" stop-color="#6b7688"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd37a"/><stop offset=".35" stop-color="#ff8a3d" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="640" height="230" fill="url(#neb)"/>
+<g fill="#cfe0ff">
+<circle cx="40" cy="30" r="1.2"/><circle cx="110" cy="190" r="1"/><circle cx="170" cy="55" r="1.5" opacity=".7"/><circle cx="250" cy="205" r="1.2"/><circle cx="330" cy="26" r="1"/>
+<circle cx="415" cy="198" r="1.4" opacity=".8"/><circle cx="470" cy="38" r="1.2"/><circle cx="560" cy="60" r="1.6" opacity=".7"/><circle cx="600" cy="170" r="1"/><circle cx="75" cy="120" r="1"/>
+<circle cx="520" cy="205" r="1.2"/><circle cx="215" cy="18" r="1"/><circle cx="615" cy="108" r="1.2"/>
+</g>
+<g transform="translate(40 20)">
+<ellipse cx="60" cy="95" rx="58" ry="34" fill="url(#glow)"/>
+<ellipse cx="42" cy="78" rx="26" ry="14" fill="url(#glow)" opacity=".8"/><ellipse cx="42" cy="112" rx="26" ry="14" fill="url(#glow)" opacity=".8"/>
+<polygon points="70,60 150,52 360,62 470,86 540,95 470,104 360,128 150,138 70,130" fill="url(#hull)" stroke="#aab4c4" stroke-opacity=".35"/>
+<polygon points="150,52 250,30 330,32 360,62" fill="url(#plate)" stroke="#aab4c4" stroke-opacity=".35"/>
+<polygon points="150,138 250,160 330,158 360,128" fill="url(#plate)" stroke="#aab4c4" stroke-opacity=".35"/>
+<polygon points="250,30 290,12 318,12 330,32" fill="#566073" stroke="#aab4c4" stroke-opacity=".35"/>
+<polygon points="250,160 290,178 318,178 330,158" fill="#566073" stroke="#aab4c4" stroke-opacity=".35"/>
+<g stroke="#10141c" stroke-opacity=".55" stroke-width="1.5" fill="none"><path d="M120 95H470"/><path d="M200 60V130"/><path d="M280 62V128"/><path d="M360 62V128"/><path d="M400 78H470"/><path d="M400 112H470"/></g>
+<g fill="#ffe3a1"><rect x="216" y="74" width="8" height="3"/><rect x="236" y="74" width="8" height="3"/><rect x="256" y="74" width="8" height="3"/><rect x="296" y="74" width="8" height="3"/><rect x="316" y="74" width="8" height="3"/>
+<rect x="216" y="113" width="8" height="3"/><rect x="256" y="113" width="8" height="3"/><rect x="296" y="113" width="8" height="3"/><rect x="336" y="113" width="8" height="3"/></g>
+<circle cx="520" cy="95" r="3" fill="#8fd3ff"/>
+</g>
+</svg>"""
+
+LANDING_CSS = """body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,'Segoe UI',sans-serif;color:#e8eefc;
+background:radial-gradient(ellipse at 70% 20%,#1b2748 0,#0b1020 55%,#05070f 100%)}
+main{width:min(720px,94vw);text-align:center;padding:24px 0}
+h1{margin:6px 0 2px;font-size:clamp(30px,5vw,46px);letter-spacing:.12em;font-weight:800}
+p{margin:6px 0;color:#aab6d3;font-size:17px}
+.go{display:inline-block;margin-top:18px;padding:12px 30px;border-radius:8px;background:#2f7bf6;color:#fff;font-weight:700;text-decoration:none;font-size:17px}
+.go:hover{background:#4a8cff}.go.alt{background:none;border:1px solid #5a6a90;color:#c3cfeb}
+svg{width:100%;height:auto;display:block}"""
+
+
+def landing(title, text, link=None, label=""):
+    """A plain page for people who are not signed in (or not in the alliance): the picture, a line of text, one button."""
+    button = f'<a class="go" href="{link}">{html.escape(label)}</a>' if link else ""
+    return (f"<!doctype html><html lang='ru'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>{html.escape(title)}</title><style>{LANDING_CSS}</style></head><body><main>{ART}"
+            f"<h1>{html.escape(title)}</h1><p>{text}</p>{button}</main></body></html>")
 
 
 def affiliation(cid):
@@ -166,10 +226,9 @@ def page_top(user, csrf):
 def home():
     user = current_user()
     if not user:
-        return page("Кап-шоп", f"<h1>Кап-шоп</h1><p><a href='{PREFIX}/login'>Войти через EVE</a></p>")
+        return landing("КАП-ШОП", "Капиталы, сабкапы и обвес для альянса", f"{PREFIX}/login", "Войти через EVE")
     if not access.can_open(user):
-        return page("Кап-шоп", f"<h1>Кап-шоп</h1><p>{html.escape(user['name'])}: доступ только для членов альянса.</p>"
-                               f"<p><a href='{PREFIX}/logout'>Выйти</a></p>")
+        return landing("КАП-ШОП", f"{html.escape(user['name'])}: доступ только для членов альянса.", f"{PREFIX}/logout", "Выйти")
     state = json.dumps(services.state(user), ensure_ascii=False).replace("</", "<\\/")
     return page_top(user, None) + SHOP.format(lang=i18n.get_lang(), p=PREFIX, csrf=csrf_token(), state=state)
 
