@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS sde_groups (group_id INTEGER PRIMARY KEY, category_id
 CREATE TABLE IF NOT EXISTS fits (
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, ship_type_id INTEGER NOT NULL, items_json TEXT NOT NULL,
     updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS board_columns (id INTEGER PRIMARY KEY, name TEXT NOT NULL, position INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS board_cards (
+    id INTEGER PRIMARY KEY, column_id INTEGER NOT NULL REFERENCES board_columns(id) ON DELETE CASCADE,
+    title TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ix_types_name ON sde_types(name COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS ix_fits_ship ON fits(ship_type_id);
 CREATE INDEX IF NOT EXISTS ix_items_order ON order_items(order_id);

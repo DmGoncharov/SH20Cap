@@ -651,3 +651,84 @@ msgstr "ID структуры"
 
 msgid "Name"
 msgstr "Название"
+
+msgid "Records"
+msgstr "Записи"
+
+msgid "ALL ORDERS"
+msgstr "ВСЕ ЗАКАЗЫ"
+
+msgid "Delete checked"
+msgstr "Удалить отмеченные"
+
+msgid "Order number, customer or item"
+msgstr "Номер заказа, заказчик или предмет"
+
+msgid "Order"
+msgstr "Заказ"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Checked: %(n)s"
+msgstr "Отмечено: %(n)s"
+
+msgid "No orders yet"
+msgstr "Заказов пока нет"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Yes, delete"
+msgstr "Да, удалить"
+
+msgid "Delete %(n)s orders for good?"
+msgstr "Удалить заказов насовсем: %(n)s?"
+
+msgid "They hold %(p)s parts taken by builders, %(s)s module lines; contracts already issued: %(c)s. This cannot be undone."
+msgstr "В них взятых частей: %(p)s, строк модулей: %(s)s, уже выставленных контрактов: %(c)s. Вернуть будет нельзя."
+
+msgid "Deleted orders: %(n)s"
+msgstr "Удалено заказов: %(n)s"
+
+msgid "Board"
+msgstr "Доска"
+
+msgid "Drag"
+msgstr "Перетащить"
+
+msgid "Card"
+msgstr "Карточка"
+
+msgid "Note…"
+msgstr "Заметка…"
+
+msgid "created"
+msgstr "создано"
+
+msgid "changed"
+msgstr "изменено"
+
+msgid "Section name"
+msgstr "Название раздела"
+
+msgid "Delete the section"
+msgstr "Удалить раздел"
+
+msgid "+ card"
+msgstr "+ карточка"
+
+msgid "New card"
+msgstr "Новая карточка"
+
+msgid "+ add a section"
+msgstr "+ добавить раздел"
+
+msgid "New section"
+msgstr "Новый раздел"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "sure?"
+msgstr "точно?"

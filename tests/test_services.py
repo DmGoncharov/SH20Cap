@@ -114,6 +114,59 @@ refused(services.add_hull, buyer, {"name": "Moros", "kind": "DREAD", "price": 1}
 refused(services.fit_advance, buyer, 1, 1, {})
 print("7b rights enforced in services")
 
+# records: only the administrator sees and deletes; a delete takes the parts and supplies with it
+boss = user(10, "Boss", order=True, build=True, settings=True, fits=True, admin=True)
+assert "records" not in services.state(buyer) and "records" not in services.state(builder)
+refused(services.delete_orders, buyer, [numbers[0]])
+refused(services.delete_orders, builder, [numbers[0]])
+before = services.state(boss)["records"]
+row = next(r for r in before if r["no"] == numbers[0])
+assert (row["taken"], row["parts"], row["supplies"], row["status"]) == (3, 2, 1, "work"), row
+assert next(r for r in before if r["no"] == numbers[1])["status"] == "new"
+refused(services.delete_orders, boss, [])
+refused(services.delete_orders, boss, [5])
+refused(services.delete_orders, boss, ["N0000000000"])
+assert services.delete_orders(boss, [numbers[0], "N0000000000"]) == 1
+after = {r["no"] for r in services.state(boss)["records"]}
+assert numbers[0] not in after and numbers[1] in after and len(after) == len(before) - 1
+with storage.read() as c:
+    assert c.execute("SELECT COUNT(*) FROM parts WHERE order_id NOT IN (SELECT id FROM orders)").fetchone()[0] == 0
+    assert c.execute("SELECT COUNT(*) FROM module_supply WHERE part_id NOT IN (SELECT id FROM parts)").fetchone()[0] == 0
+print("7c records: hidden from others, delete cascades")
+
+# board: administrator only; columns, cards, notes, moves, deletes
+refused(services.board_do, buyer, {"op": "addcol", "name": "X"})
+assert "board" not in services.state(buyer)
+cols = services.state(boss)["board"]
+assert len(cols) == 3 and all(c["cards"] == [] for c in cols), cols
+a, b = cols[0]["id"], cols[1]["id"]
+services.board_do(boss, {"op": "addcard", "column": a, "title": "first"})
+services.board_do(boss, {"op": "addcard", "column": a, "title": "second"})
+cards = services.state(boss)["board"][0]["cards"]
+assert [x["title"] for x in cards] == ["second", "first"], cards
+first = cards[1]["id"]
+services.board_do(boss, {"op": "card", "id": first, "notes": "a note"})
+services.board_do(boss, {"op": "card", "id": first, "title": "renamed"})
+refused(services.board_do, boss, {"op": "card", "id": first, "title": "  "})
+refused(services.board_do, boss, {"op": "card", "id": 99999, "title": "x"})
+refused(services.board_do, boss, {"op": "addcard", "column": a, "title": "x" * 201})
+refused(services.board_do, boss, {"op": "delcol", "id": a})
+second = cards[0]["id"]
+services.board_do(boss, {"op": "layout", "columns": [{"id": a, "cards": [first]}, {"id": b, "cards": [second]}]})
+now_ = services.state(boss)["board"]
+assert [x["id"] for x in now_[0]["cards"]] == [first] and [x["id"] for x in now_[1]["cards"]] == [second]
+assert now_[0]["cards"][0]["notes"] == "a note" and now_[0]["cards"][0]["title"] == "renamed"
+refused(services.board_do, boss, {"op": "layout", "columns": [{"id": a, "cards": [first, first]}]})
+refused(services.board_do, boss, {"op": "layout", "columns": [{"id": 99999, "cards": []}]})
+services.board_do(boss, {"op": "delcard", "id": second})
+services.board_do(boss, {"op": "addcol", "name": "Tmp"})
+tmp = services.state(boss)["board"][-1]["id"]
+services.board_do(boss, {"op": "namecol", "id": tmp, "name": "Tmp2"})
+services.board_do(boss, {"op": "delcol", "id": tmp})
+refused(services.board_do, boss, {"op": "bogus"})
+assert len(services.state(boss)["board"]) == 3
+print("7d board ok")
+
 # settings + hull add
 admin = user(9, "Admin", settings=True)
 services.save_settings(admin, {"heavy": 600, "freight": 1250, "hulls": [{"id": 100, "price": 1, "note": "x", "on": True}]}) if False else None

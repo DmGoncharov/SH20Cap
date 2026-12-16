@@ -84,3 +84,21 @@ html{overflow-y:scroll}
 #xb .manage td img{width:24px;height:24px}
 #xb .manage{font-size:13px}
 #xb .manage td,#xb .manage th{padding:3px 8px}
+
+/* доска: широкие разделы рядом, карточка = заметка */
+#xb .kb-col{flex:0 0 320px;width:320px;background:rgba(var(--bs-emphasis-color-rgb),.05);border-radius:8px;padding:8px}
+#xb .kb-add{background:none;border:1px dashed var(--bs-border-color)}
+#xb .kb-colname{flex:1;min-width:0;font-weight:700;border:1px solid transparent;background:none;color:inherit;padding:2px 4px;border-radius:4px}
+#xb .kb-colname:focus{background:var(--bs-body-bg);border-color:var(--bs-border-color);outline:none}
+#xb .kb-cards{display:flex;flex-direction:column;gap:6px;min-height:24px}
+#xb .kb-card{background:var(--bs-body-bg);border:1px solid var(--bs-border-color);border-radius:6px;padding:6px 8px}
+#xb .kb-card.kb-drag{opacity:.4}
+#xb .kb-grip{cursor:grab;color:var(--bs-secondary-color);user-select:none;padding:2px 2px;letter-spacing:-2px}
+#xb .kb-num{font-weight:700;font-size:12px;background:rgba(var(--bs-emphasis-color-rgb),.08);border-radius:4px;padding:1px 6px;margin-top:2px}
+#xb .kb-title,#xb .kb-notes{width:100%;border:1px solid transparent;background:none;color:inherit;resize:none;overflow:hidden;border-radius:4px;padding:2px 4px;font:inherit}
+#xb .kb-title{font-weight:600;flex:1;min-width:0}
+#xb .kb-notes{font-size:13px;margin-top:2px}
+#xb .kb-title:focus,#xb .kb-notes:focus{background:var(--bs-body-bg);border-color:var(--bs-border-color);outline:none}
+#xb .kb-x{padding:0 6px;line-height:1.4;color:var(--bs-secondary-color)}
+#xb .kb-x:hover:not(:disabled){color:var(--bs-danger)}
+#xb .kb-date{font-size:11px;color:var(--bs-secondary-color);margin-top:2px}

@@ -132,7 +132,8 @@ TOP = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta na
 <li class="nav-item" id="n-shop"{h_shop}><a class="nav-link" href="{p}/#shop">{shop}</a></li>
 <li class="nav-item" id="n-orders"><a class="nav-link" href="{p}/#orders">{orders}</a></li>
 <li class="nav-item" id="n-fits"{h_fits}><a class="nav-link" href="{p}/#fits">{fits}</a></li>
-<li class="nav-item" id="n-manage"{h_manage}><a class="nav-link" href="{p}/#manage">{manage}</a></li>{admin_link}</ul>
+<li class="nav-item" id="n-manage"{h_manage}><a class="nav-link" href="{p}/#manage">{manage}</a></li>
+<li class="nav-item" id="n-board"{h_board}><a class="nav-link" href="{p}/#board">{board}</a></li>{admin_link}</ul>
 <span class="text-secondary small">{who} · <a href="{p}/lang/ru">RU</a> <a href="{p}/lang/en">EN</a> · <a href="{p}/logout">{logout}</a></span></nav>
 <div class="px-3 py-3">
 """
@@ -154,8 +155,8 @@ def page_top(user, csrf):
     _ = i18n._
     rights = (user or {"rights": {}})["rights"]
     hide = lambda key: "" if rights.get(key) else " hidden"
-    return TOP.format(h_shop=hide("order"), h_fits=hide("fits"), h_manage=hide("settings"), lang=i18n.get_lang(), title=html.escape(_("Construction, orders")), p=PREFIX, shop=_("Shop"), orders=_("Orders"),
-                      fits=i18n.pgettext("xixbuild", "Fit"), manage=_("Management"), admin_link=admin_link(user),
+    return TOP.format(h_shop=hide("order"), h_fits=hide("fits"), h_manage=hide("settings"), h_board=hide("admin"), board=_("Board"), lang=i18n.get_lang(), title=html.escape(_("Construction, orders")), p=PREFIX, shop=_("Shop"), orders=_("Orders"),
+                      fits=i18n.pgettext("xixbuild", "Fits"), manage=_("Management"), admin_link=admin_link(user),
                       who=html.escape((user or {}).get("name") or session.get("name") or ""), logout=_("Log out"))
 
 
@@ -297,6 +298,18 @@ def api_fitadvance(user, data):
 @action("fits", "build")
 def api_fitstep(user, data):
     services.fit_step(user, data.get("part"), data.get("line"), data.get("d"))
+
+
+@app.route(PREFIX + "/api/board/", methods=["POST"])
+@action("admin")
+def api_board(user, data):
+    services.board_do(user, data)
+
+
+@app.route(PREFIX + "/api/delorders/", methods=["POST"])
+@action("admin")
+def api_delorders(user, data):
+    return {"deleted": services.delete_orders(user, data.get("numbers"))}
 
 
 @app.route(PREFIX + "/api/addhull/", methods=["POST"])

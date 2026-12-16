@@ -612,3 +612,38 @@ msgstr "по этой структуре нет снимка ордеров"
 msgid "items on sale on our market: {n}"
 msgstr "предметов в продаже на нашем маркете: {n}"
 
+msgid "Nothing is selected"
+msgstr "Ничего не отмечено"
+
+msgid "These orders no longer exist"
+msgstr "Этих заказов уже нет"
+
+msgid "Board"
+msgstr "Доска"
+
+msgid "Idea"
+msgstr "Идея"
+
+msgid "In progress"
+msgstr "В работе"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "{what}: up to {n} characters"
+msgstr "{what}: не больше {n} знаков"
+
+msgid "Section name"
+msgstr "Название раздела"
+
+msgid "Card"
+msgstr "Карточка"
+
+msgid "Section not found"
+msgstr "Раздела нет"
+
+msgid "Card not found"
+msgstr "Карточки нет"
+
+msgid "The section still has cards: move or delete them first"
+msgstr "В разделе ещё есть карточки: сначала перенеси или удали их"

@@ -432,6 +432,138 @@ def save_settings(user, data):
                        int(bool(row.get("on"))), hull["id"]))
 
 
+# ---- records: the administrator sees every order and may remove the ones that should not exist ----
+MAX_DELETE = 500
+
+
+def _record(order):
+    parts = order["parts"]
+    taken = sum(p["quantity"] for p in parts)
+    done = taken >= order["quantity"] and all(p["stage"] == ACCEPTED for p in parts)
+    return {"no": order["number"], "at": (order["created"] or "")[:10], "who": order["customer_name"],
+            "name": order["name"], "mod": bool(order["is_module"]), "qty": order["quantity"], "taken": taken,
+            "parts": len(parts), "supplies": sum(len(p["supplies"]) for p in parts),
+            "contracts": sum(1 for p in parts if p["stage"] >= CONTRACT),
+            "status": "done" if done else "work" if taken else "new"}
+
+
+def records(user, orders):
+    return [_record(o) for o in orders] if user["rights"].get("admin") else []
+
+
+def delete_orders(user, numbers):
+    """Removes whole orders with their parts and supplies. Only the administrator; numbers that are gone are skipped."""
+    if not user["rights"].get("admin"):
+        raise Refused(_("No permission"))
+    if not isinstance(numbers, list) or not 0 < len(numbers) <= MAX_DELETE or not all(isinstance(n, str) for n in numbers):
+        raise Refused(_("Nothing is selected"))
+    with storage.tx() as c:
+        marks = ",".join("?" * len(numbers))
+        ids = [r["id"] for r in c.execute(f"SELECT id FROM orders WHERE number IN ({marks})", numbers)]
+        if not ids:
+            raise Refused(_("These orders no longer exist"))
+        for order_id in ids:
+            c.execute("DELETE FROM orders WHERE id=?", (order_id,))
+    return len(ids)
+
+
+# ---- board: the administrator's own notes in columns of cards ----
+MAX_TITLE, MAX_NOTES, MAX_COLUMN = 200, 5000, 60
+
+
+def _admin(user):
+    if not user["rights"].get("admin"):
+        raise Refused(_("No permission"))
+
+
+def _text(value, limit, what, empty=False):
+    value = value.strip() if isinstance(value, str) else ""
+    if (not value and not empty) or len(value) > limit:
+        raise Refused(_("{what}: up to {n} characters").format(what=what, n=limit))
+    return value
+
+
+def board_load(user):
+    """Columns with their cards; the three starting columns appear on first use."""
+    if not user["rights"].get("admin"):
+        return []
+    with storage.read() as c:
+        empty = not c.execute("SELECT 1 FROM board_columns").fetchone()
+    if empty:
+        with storage.tx() as c:
+            if not c.execute("SELECT 1 FROM board_columns").fetchone():
+                for i, name in enumerate((_("Idea"), _("In progress"), _("Done"))):
+                    c.execute("INSERT INTO board_columns (name, position) VALUES (?, ?)", (name, i))
+    with storage.read() as c:
+        columns = _rows(c, "SELECT * FROM board_columns ORDER BY position, id")
+        by_column = {col["id"]: [] for col in columns}
+        for card in _rows(c, "SELECT * FROM board_cards ORDER BY position, id"):
+            by_column[card["column_id"]].append({"id": card["id"], "title": card["title"], "notes": card["notes"],
+                                                 "at": card["created"], "upd": card["updated"]})
+    return [{"id": col["id"], "name": col["name"], "cards": by_column[col["id"]]} for col in columns]
+
+
+def _ident(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise Refused(_("Request not recognized"))
+    return value
+
+
+def board_do(user, data):
+    _admin(user)
+    op = data.get("op")
+    with storage.tx() as c:
+        if op == "addcol":
+            name = _text(data.get("name"), MAX_COLUMN, _("Section name"))
+            last = c.execute("SELECT COALESCE(MAX(position), 0) AS p FROM board_columns").fetchone()["p"]
+            c.execute("INSERT INTO board_columns (name, position) VALUES (?, ?)", (name, last + 1))
+        elif op == "namecol":
+            name = _text(data.get("name"), MAX_COLUMN, _("Section name"))
+            c.execute("UPDATE board_columns SET name=? WHERE id=?", (name, _ident(data.get("id"))))
+        elif op == "delcol":
+            column = _ident(data.get("id"))
+            if c.execute("SELECT 1 FROM board_cards WHERE column_id=?", (column,)).fetchone():
+                raise Refused(_("The section still has cards: move or delete them first"))
+            c.execute("DELETE FROM board_columns WHERE id=?", (column,))
+        elif op == "addcard":
+            column = _ident(data.get("column"))
+            if not c.execute("SELECT 1 FROM board_columns WHERE id=?", (column,)).fetchone():
+                raise Refused(_("Section not found"))
+            title = _text(data.get("title"), MAX_TITLE, _("Card"))
+            top = c.execute("SELECT COALESCE(MIN(position), 1) AS p FROM board_cards WHERE column_id=?", (column,)).fetchone()["p"]
+            c.execute("INSERT INTO board_cards (column_id, title, position, created, updated) VALUES (?,?,?,?,?)",
+                      (column, title, top - 1, now(), now()))
+        elif op == "card":
+            card = _ident(data.get("id"))
+            row = c.execute("SELECT * FROM board_cards WHERE id=?", (card,)).fetchone()
+            if not row:
+                raise Refused(_("Card not found"))
+            title = _text(data["title"], MAX_TITLE, _("Card")) if "title" in data else row["title"]
+            notes = _text(data["notes"], MAX_NOTES, _("Note"), empty=True) if "notes" in data else row["notes"]
+            if (title, notes) != (row["title"], row["notes"]):
+                c.execute("UPDATE board_cards SET title=?, notes=?, updated=? WHERE id=?", (title, notes, now(), card))
+        elif op == "delcard":
+            c.execute("DELETE FROM board_cards WHERE id=?", (_ident(data.get("id")),))
+        elif op == "layout":
+            columns = data.get("columns")
+            if not isinstance(columns, list):
+                raise Refused(_("Request not recognized"))
+            known = {r["id"] for r in c.execute("SELECT id FROM board_columns")}
+            cards = {r["id"] for r in c.execute("SELECT id FROM board_cards")}
+            seen = set()
+            for entry in columns:
+                column, ids = _ident(entry.get("id")), entry.get("cards")
+                if column not in known or not isinstance(ids, list):
+                    raise Refused(_("Section not found"))
+                for place, card in enumerate(ids):
+                    if _ident(card) not in cards or card in seen:
+                        raise Refused(_("Card not found"))
+                    seen.add(card)
+                    c.execute("UPDATE board_cards SET column_id=?, position=? WHERE id=?", (column, place, card))
+        else:
+            raise Refused(_("Request not recognized"))
+
+
 # ---- what is visible to whom. Hidden things never reach the response ----
 def _price(s):
     return {"n": s["name"], "q": s["quantity"], "price": s["price"], "market": s["market"], "freight": s["freight"],
@@ -542,6 +674,9 @@ def state(user):
     data = {"me": {**may, "id": user["id"]}, **shop,
             "orders": [_visible(o, user, builder, made) for o in orders if builder or o["customer_id"] == user["id"]],
             "fits": fit_tasks(user, orders, made)}
+    if may.get("admin"):
+        data["records"] = records(user, orders)
+        data["board"] = board_load(user)
     if may["order"]:
         data["market"] = market.local_name()
     data["token_alert"] = market.token_alert(user)

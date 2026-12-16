@@ -28,6 +28,7 @@ let step = 1, kind = 'DREAD', draft = null, sent = [], due = '', busy = false, a
 let modFmt = 'all', modQ = '', modSel = new Map();
 let pickedNo = null, tabQ = 'all', query = '';
 let section = 'hulls', saved = false;
+let recSel = new Set(), recQ = '', recSt = 'all', recMsg = '';
 const quotes = {}, typed = {};   // по форме (буква вида + номер части): ориентиры с сервера и набранное
 
 
@@ -419,10 +420,101 @@ function manageView() {
     <div class="d-flex flex-wrap align-items-center gap-2"><span>${gettext('Logistics in "JS + logistic"')}</span>${field('xb-freight',money(S.freight),'text-end',120,true)}<span>${gettext('ISK per m³')}</span></div>
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3"><span>${gettext('Our market')}</span>${field('xb-title',S.local.title,'',230).replace('<input ','<input placeholder="'+gettext('Name')+'" ')}${S.local.list.length ? `<select class="form-select form-select-sm field" id="xb-local" style="width:300px" data-in="dirty"><option value="">—</option>${S.local.list.map(x=>`<option value="${x.id}" ${x.id===S.local.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>` : field('xb-local',S.local.id,'text-end',170).replace('<input ','<input inputmode="numeric" placeholder="'+gettext('Structure ID')+'" ')}<span>${gettext('character with token')}</span>${field('xb-who',S.local.who,'',170)}</div>
     <div class="small text-body-secondary mt-1">${esc(S.local.note)}</div>`;
-  return `<div class="d-flex flex-wrap gap-2 mb-3">${[['hulls',gettext('Hulls')],['modules',gettext('Modules')]].map(([k,t])=>`<button class="${pill(section===k)}" data-do="section" data-a="${k}">${t}</button>`).join('')}</div>
+  const pills = `<div class="d-flex flex-wrap gap-2 mb-3">${[['hulls',gettext('Hulls')],['modules',gettext('Modules')]].concat(S.me.admin ? [['records',gettext('Records')]] : []).map(([k,t])=>`<button class="${pill(section===k)}" data-do="section" data-a="${k}">${t}</button>`).join('')}</div>`;
+  if (section === 'records' && S.me.admin) return pills + recordsView();
+  return pills + `
   <div class="card" style="width:fit-content;max-width:100%"><div class="card-body overflow-auto">${section==='hulls'?hulls():modules()}</div>
   <div class="card-footer position-sticky bottom-0 bg-body d-flex align-items-center gap-3 py-3"><button class="btn btn-sm btn-success" data-do="save">${gettext('Save')}</button><span id="xb-saved">${saved?gettext('Saved'):''}</span></div></div>`;
 }
+// ---- записи: все заказы одним списком, удаление ненужных (только администратор) ----
+const REC = {new:[gettext('New'),'danger'], work:[gettext('In progress'),'warning'], done:[gettext('Accepted'),'success']};
+const recDate = d => d ? `${d.slice(8,10)}.${d.slice(5,7)}.${d.slice(0,4)}` : '—';
+const recShown = r => (recSt === 'all' || r.status === recSt) && `${r.no} ${r.who} ${r.name}`.toLowerCase().includes(recQ.toLowerCase());
+const recChosen = () => S.records.filter(r => recSel.has(r.no));
+function recordsView() {
+  recSel = new Set([...recSel].filter(n => S.records.some(r => r.no === n && recShown(r))));
+  const rows = S.records.map(r => `<tr data-rec="${esc(r.no)}" ${recShown(r)?'':'hidden'}>
+    <td><input class="form-check-input" type="checkbox" ${recSel.has(r.no)?'checked':''} data-do="recTick" data-a="${esc(r.no)}" aria-label="${esc(r.no)}"></td>
+    <td class="text-nowrap fw-bold">${esc(r.no)}</td><td class="text-nowrap">${recDate(r.at)}</td><td>${esc(r.who)}</td><td>${esc(r.name)}</td>
+    <td class="text-end text-nowrap">${r.taken} / ${r.qty}</td>
+    <td><span class="badge state text-bg-${REC[r.status][1]}">${REC[r.status][0]}</span></td></tr>`).join('');
+  return `<div class="card" style="width:fit-content;max-width:100%"><div class="card-body overflow-auto">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2"><span class="fw-bold flex-fill">${gettext('ALL ORDERS')}</span><span id="xb-recn"></span>
+      <button class="btn btn-sm btn-danger" id="xb-recdel" data-do="recAsk" disabled>${gettext('Delete checked')}</button></div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <input type="search" class="form-control form-control-sm field" style="width:300px" placeholder="${gettext('Order number, customer or item')}" aria-label="${gettext('Order search')}" value="${esc(recQ)}" data-in="recFind">
+      <select class="form-select form-select-sm field" style="width:auto" aria-label="${gettext('Status')}" data-in="recStatus">${[['all',gettext('All')],['new',REC.new[0]],['work',REC.work[0]],['done',REC.done[0]]].map(([k,t])=>`<option value="${k}" ${recSt===k?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div id="xb-recask" class="alert alert-danger py-2" hidden></div>
+    ${recMsg ? `<div class="alert alert-success py-2">${esc(recMsg)}</div>` : ''}
+    ${S.records.length ? `<table class="table table-sm align-middle mb-0 manage"><thead><tr><th><input class="form-check-input" type="checkbox" data-do="recAll" aria-label="${gettext('All')}"></th><th>${gettext('Order')}</th><th>${gettext('Date')}</th><th>${gettext('Customer')}</th><th>${gettext('Item')}</th><th class="text-end">${gettext('Taken')}</th><th>${gettext('Status')}</th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<span class="text-body-secondary">${gettext('No orders yet')}</span>`}</div></div>`;
+}
+// после любой отметки: счётчик, кнопка, галочка «все» и закрытое подтверждение
+function recSync() {
+  const n = recSel.size, shown = S.records.filter(recShown);
+  document.getElementById('xb-recn').textContent = n ? fmt(gettext('Checked: %(n)s'), {n}) : '';
+  document.getElementById('xb-recdel').disabled = !n;
+  const all = main.querySelector('[data-do=recAll]'); if (all) { all.checked = !!shown.length && shown.every(r => recSel.has(r.no)); }
+  document.getElementById('xb-recask').hidden = true;
+}
+function recFilter() {
+  S.records.forEach(r => { const tr = main.querySelector(`tr[data-rec="${CSS.escape(r.no)}"]`); if (!tr) return; tr.hidden = !recShown(r);
+    if (tr.hidden) { recSel.delete(r.no); tr.querySelector('input').checked = false; } });
+  recSync();
+}
+// ---- доска: личные заметки администратора, карточки по разделам ----
+const kbStamp = iso => iso ? `${iso.slice(8,10)}.${iso.slice(5,7)}.${iso.slice(0,4)} ${iso.slice(11,16)}` : '';
+const kbCard = c => `<div class="kb-card" data-card="${c.id}">
+  <div class="d-flex align-items-start gap-1"><span class="kb-grip" title="${gettext('Drag')}">⋮⋮</span><span class="kb-num">#${c.id}</span>
+    <textarea class="kb-title" rows="1" data-kb="title" data-a="${c.id}" aria-label="${gettext('Card')}">${esc(c.title)}</textarea>
+    <button class="btn btn-sm kb-x" data-do="kbDelCard" data-a="${c.id}" title="${gettext('Delete')}">×</button></div>
+  <textarea class="kb-notes" rows="1" data-kb="notes" data-a="${c.id}" placeholder="${gettext('Note…')}" aria-label="${gettext('Note')}">${esc(c.notes)}</textarea>
+  <div class="kb-date">${gettext('created')} ${kbStamp(c.at)}${c.upd !== c.at ? ` · ${gettext('changed')} ${kbStamp(c.upd)}` : ''}</div></div>`;
+const kbColumn = col => `<div class="kb-col" data-col="${col.id}">
+  <div class="d-flex align-items-center gap-1 mb-2"><input class="kb-colname" data-kb="colname" data-a="${col.id}" value="${esc(col.name)}" aria-label="${gettext('Section name')}">
+    <span class="text-body-secondary small">${col.cards.length || ''}</span>
+    <button class="btn btn-sm kb-x" data-do="kbDelCol" data-a="${col.id}" title="${gettext('Delete the section')}" ${col.cards.length?'disabled':''}>×</button></div>
+  <div class="d-flex gap-1 mb-2"><input class="form-control form-control-sm" placeholder="${gettext('+ card')}" aria-label="${gettext('New card')}" data-enter="kbAddCard" data-a="${col.id}" maxlength="200">
+    <button class="btn btn-sm btn-primary" data-do="kbAddCard" data-a="${col.id}">+</button></div>
+  <div class="kb-cards" data-col="${col.id}">${col.cards.map(kbCard).join('')}</div></div>`;
+function boardView() {
+  return `<div class="kb d-flex gap-3 align-items-start overflow-auto pb-3">${S.board.map(kbColumn).join('')}
+    <div class="kb-col kb-add"><input class="form-control form-control-sm" placeholder="${gettext('+ add a section')}" aria-label="${gettext('New section')}" data-enter="kbAddCol" maxlength="60"></div></div>`;
+}
+const kbFit = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; };
+// запись по порядку, без перерисовки: курсор и набранное остаются на месте
+let kbQueue = Promise.resolve();
+function kbSend(body) {
+  kbQueue = kbQueue.then(async () => {
+    try {
+      const r = await fetch(root.dataset.api + 'board/', {method:'POST', credentials:'same-origin', body:JSON.stringify(body),
+        headers:{'Content-Type':'application/json', 'X-CSRFToken':root.querySelector('[name=csrfmiddlewaretoken]').value}});
+      const data = await r.json();
+      if (data.state) S.board = data.state.board;
+      if (!r.ok) showError(data.error || gettext('Something went wrong'));
+      return r.ok;
+    } catch (e) { showError(gettext('The server did not respond. Reload the page.')); return false; }
+  });
+  return kbQueue;
+}
+const kbSave = () => kbSend({op:'layout', columns:[...main.querySelectorAll('.kb-col[data-col] .kb-cards')].map(z => ({id:+z.dataset.col, cards:[...z.querySelectorAll('.kb-card')].map(c => +c.dataset.card)}))});
+let kbDrag = null;
+main.addEventListener('mousedown', e => { const g = e.target.closest('.kb-grip'); if (g) g.closest('.kb-card').draggable = true; });
+main.addEventListener('mouseup', () => main.querySelectorAll('.kb-card[draggable]').forEach(c => c.removeAttribute('draggable')));
+main.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kb-card'); if (!c) return; kbDrag = c; c.classList.add('kb-drag'); e.dataTransfer.setData('text/plain', c.dataset.card); });
+main.addEventListener('dragover', e => { const zone = kbDrag && e.target.closest('.kb-cards'); if (!zone) return; e.preventDefault();
+  let after = null, best = -Infinity;
+  zone.querySelectorAll('.kb-card:not(.kb-drag)').forEach(c => { const b = c.getBoundingClientRect(), off = e.clientY - b.top - b.height / 2; if (off < 0 && off > best) { best = off; after = c; } });
+  zone.insertBefore(kbDrag, after); });
+main.addEventListener('dragend', () => { if (!kbDrag) return; kbDrag.classList.remove('kb-drag'); kbDrag.removeAttribute('draggable'); kbDrag = null; kbSave(); });
+// правка текста: сохраняется, когда уходишь из поля
+main.addEventListener('change', e => { const el = e.target, k = el.dataset.kb; if (!k) return;
+  if (k === 'colname') { if (!el.value.trim()) { const col = S.board.find(c => c.id === +el.dataset.a); el.value = col ? col.name : ''; return; } kbSend({op:'namecol', id:+el.dataset.a, name:el.value}); }
+  else { if (k === 'title' && !el.value.trim()) { const c = S.board.flatMap(x => x.cards).find(x => x.id === +el.dataset.a); el.value = c ? c.title : ''; kbFit(el); return; } kbSend({op:'card', id:+el.dataset.a, [k]:el.value}); } });
+main.addEventListener('input', e => { if (e.target.dataset.kb === 'title' || e.target.dataset.kb === 'notes') kbFit(e.target); });
+main.addEventListener('keydown', e => { const el = e.target;
+  if (e.key === 'Enter' && el.dataset.enter) { e.preventDefault(); DO[el.dataset.enter](el.dataset.a, null, el); }
+  else if (e.key === 'Enter' && el.dataset.kb === 'title') { e.preventDefault(); el.blur(); } });
 async function save() {
   let bad = 0;
   const read = id => { const el = document.getElementById(id), n = parseNumber(el.value); el.classList.toggle('is-invalid', n===null); if (n===null) bad++; return n; };
@@ -482,7 +574,27 @@ const DO = {
     if (main.querySelector(`.supply[data-fid="m${a}"]`)) { body.lines = readForm('m'+a, false); if (!body.lines) return; }
     if (await call('advance/', body)) { delete typed['m'+a]; draw(); }
   },
-  section: a => { section = a; saved = false; draw(); },
+  kbAddCol: (a,b,el) => { const name = (el || main.querySelector('[data-enter=kbAddCol]')).value.trim(); if (!name) return;
+    kbSend({op:'addcol', name}).then(ok => ok && draw()); },
+  kbAddCard: (a,b,el) => { const input = main.querySelector(`input[data-enter=kbAddCard][data-a="${a}"]`), title = input.value.trim(); if (!title) return;
+    kbSend({op:'addcard', column:+a, title}).then(ok => ok && draw()); },
+  kbDelCol: a => kbSend({op:'delcol', id:+a}).then(() => draw()),
+  // удаление карточки в два нажатия: первое только спрашивает
+  kbDelCard: (a,b,el) => { if (el.dataset.sure) return kbSend({op:'delcard', id:+a}).then(() => draw());
+    el.dataset.sure = 1; el.textContent = gettext('sure?'); setTimeout(() => { delete el.dataset.sure; el.textContent = '×'; }, 3000); },
+  section: a => { section = a; saved = false; recMsg = ''; draw(); },
+  recTick: (a,b,el) => { if (el.checked) recSel.add(a); else recSel.delete(a); recMsg = ''; recSync(); },
+  recAll: (a,b,el) => { S.records.filter(recShown).forEach(r => { if (el.checked) recSel.add(r.no); else recSel.delete(r.no); });
+    main.querySelectorAll('tr[data-rec] input[type=checkbox]').forEach(c => c.checked = recSel.has(c.closest('tr').dataset.rec)); recMsg = ''; recSync(); },
+  // подтверждение показывает, что именно пропадёт; работа, уже начатая строителями, названа отдельно
+  recAsk: () => { const list = recChosen(); if (!list.length) return;
+    const sum = k => list.reduce((x, r) => x + r[k], 0), box = document.getElementById('xb-recask');
+    box.innerHTML = `<div class="mb-2"><b>${fmt(gettext('Delete %(n)s orders for good?'), {n:list.length})}</b> ${fmt(gettext('They hold %(p)s parts taken by builders, %(s)s module lines; contracts already issued: %(c)s. This cannot be undone.'), {p:sum('parts'), s:sum('supplies'), c:sum('contracts')})}</div>
+      <button class="btn btn-sm btn-danger me-2" data-do="recYes">${gettext('Yes, delete')}</button><button class="btn btn-sm btn-secondary" data-do="recNo">${gettext('Cancel')}</button>`;
+    box.hidden = false; box.scrollIntoView({block:'nearest'}); },
+  recNo: () => { document.getElementById('xb-recask').hidden = true; },
+  recYes: async () => { const data = await call('delorders/', {numbers:[...recSel]}); if (!data) return;
+    recSel.clear(); recMsg = fmt(gettext('Deleted orders: %(n)s'), {n:data.deleted}); draw(); },
   addHull: async () => {
     const name = document.getElementById('xb-nn'), price = document.getElementById('xb-np'), n = parseNumber(price.value);
     name.classList.toggle('is-invalid', !name.value.trim()); price.classList.toggle('is-invalid', n === null);
@@ -528,6 +640,8 @@ const IN = {
   },
   findMod: el => { modQ = el.value; S.modules.forEach(r => { const row = main.querySelector(`[data-mod="${r.id}"]`); if (row) row.hidden = !modShown(r); });
     main.querySelectorAll('.mods .grp').forEach(g => g.hidden = !grpShown(g.dataset.g)); },
+  recFind: el => { recQ = el.value; recFilter(); },
+  recStatus: el => { recSt = el.value; recFilter(); },
   search: el => { query = el.value; main.querySelectorAll('.board tbody tr[data-no]').forEach(tr => tr.hidden = !found(S.orders.find(o=>o.no===tr.dataset.no))); },
   due: el => { due = el.value; },
   sup: el => {
@@ -567,7 +681,7 @@ main.addEventListener('focusout', e => { const el = e.target.closest('[data-in]'
 
 function current() {
   const h = location.hash.slice(1);
-  if ((h==='manage' && S.me.settings) || (h==='fits' && S.me.fits) || (h==='shop' && S.me.order) || h==='orders') return h;
+  if ((h==='manage' && S.me.settings) || (h==='board' && S.me.admin) || (h==='fits' && S.me.fits) || (h==='shop' && S.me.order) || h==='orders') return h;
   return S.me.order ? 'shop' : S.me.fits ? 'fits' : (S.me.settings && !S.me.build ? 'manage' : 'orders');
 }
 function draw() {
@@ -579,9 +693,12 @@ function draw() {
   document.getElementById('n-shop').hidden = !S.me.order;
   document.getElementById('n-manage').hidden = !S.me.settings;
   document.getElementById('n-fits').hidden = !S.me.fits;
-  for (const t of ['shop','orders','fits','manage']) { const a = document.querySelector(`#n-${t} a`); a.classList.toggle('active', t===cur); a.classList.toggle('fw-bold', t===cur); }
-  main.innerHTML = {shop, orders:ordersView, fits:fitsView, manage:manageView}[cur]();
+  document.getElementById('n-board').hidden = !S.me.admin;
+  for (const t of ['shop','orders','fits','manage','board']) { const a = document.querySelector(`#n-${t} a`); a.classList.toggle('active', t===cur); a.classList.toggle('fw-bold', t===cur); }
+  main.innerHTML = {shop, orders:ordersView, fits:fitsView, manage:manageView, board:boardView}[cur]();
   main.querySelectorAll('.supply').forEach(f => loadQuote(f.dataset.fid));
+  if (cur === 'manage' && section === 'records' && S.me.admin) recSync();
+  if (cur === 'board') main.querySelectorAll('.kb textarea').forEach(kbFit);
 }
 // при переходе между вкладками берём с сервера свежие заказы и цены
 window.addEventListener('hashchange', async () => { for (const k in quotes) delete quotes[k]; saved = false; showError(''); draw(); if (await call('state/')) draw(); });
