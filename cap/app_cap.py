@@ -37,6 +37,19 @@ app.config.update(SESSION_COOKIE_NAME="sh20cap", SESSION_COOKIE_PATH=COOKIE_PATH
 
 
 @app.before_request
+def _canonical():
+    """The copy under a path prefix sends everything to the main address when one is set (settings key canonical_url); empty means no redirect."""
+    target = storage.get_setting("canonical_url").strip().rstrip("/")
+    if PREFIX and target:
+        tail = request.full_path.rstrip("?")
+        if tail == PREFIX or tail.startswith((PREFIX + "/", PREFIX + "?")):
+            tail = tail[len(PREFIX):]
+        if not tail.startswith("/"):
+            tail = "/" + tail
+        return redirect(target + tail, 302)
+
+
+@app.before_request
 def _language():
     i18n.set_lang(session.get("lang") or request.accept_languages.best_match(["ru", "en"]) or "en")
 
@@ -399,6 +412,8 @@ def login():
 def sso_callback():
     code, state = request.args.get("code"), request.args.get("state")
     if not code or not state or state != request.cookies.get("cap_sso_state"):
+        if current_user():
+            return redirect(PREFIX + "/")
         return page("Ошибка", f"<h1>Вход не удался</h1><p><a href='{PREFIX}/login'>Попробовать снова</a></p>"), 400
     token = sso.exchange_code_for_token(code)
     cid, name, _scopes = sso.decode_access_token(token["access_token"])

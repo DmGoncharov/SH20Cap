@@ -1,0 +1,58 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет: рабочая матрица</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<style>
+.mx select{width:150px;font-size:13px}
+.mx select.set{font-weight:600}
+.mx select.s-prod{background-color:#fff3cd;border-color:#e0c36a}
+.mx select.s-sci{background-color:#e2d9f3;border-color:#a894d1}
+.mx select.s-ship{background-color:#d1e7dd;border-color:#7fb89b}
+.mx select.s-ctr{background-color:#cfe2ff;border-color:#7fa6e0}
+.mx .ro.s-prod{background:#fff3cd;border-color:#e0c36a}.mx .ro.s-sci{background:#e2d9f3;border-color:#a894d1}.mx .ro.s-ship{background:#d1e7dd;border-color:#7fb89b}.mx .ro.s-ctr{background:#cfe2ff;border-color:#7fa6e0}.mx .ro.s-pause{background:#e9ecef;border-color:#adb5bd}
+.mx select.s-pause{background-color:#e9ecef;border-color:#adb5bd}
+.mx .qty{width:70px}
+.mx td,.mx th{padding-left:10px;padding-right:10px;white-space:nowrap}
+.mx .tl{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e9ecef;min-width:260px;flex:1}
+.mx .tl i{display:block;height:100%}
+.mx .ro{display:inline-block;min-width:96px;padding:3px 8px;border-radius:4px;font-size:13px;border:1px solid transparent}
+.mx .ro.empty{color:#adb5bd;border:1px dashed #ced4da}
+.mx .ordhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mx .legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px}
+</style></head><body class="mx">
+<nav class="navbar border-bottom px-3 py-2"><span class="navbar-brand mb-0 fw-bold">Стройка, заказы</span>
+<ul class="nav me-auto"><li class="nav-item"><a class="nav-link" href="#">Магазин</a></li><li class="nav-item"><a class="nav-link" href="#">Заказы</a></li>
+<li class="nav-item"><a class="nav-link fw-bold" href="#">Моя работа</a></li><li class="nav-item"><a class="nav-link" href="#">Фиты</a></li><li class="nav-item"><a class="nav-link" href="#">Управление</a></li></ul>
+<span class="small text-secondary me-3">МАКЕТ, данные выдуманные</span>
+<select class="form-select form-select-sm w-auto" id="role" style="width:auto" onchange="draw()"><option value="me">Смотрю как: исполнитель</option><option value="buyer">Смотрю как: заказчик / строитель</option></select></nav>
+<div class="px-3 py-3" id="app"></div>
+<script>
+// столбики и пункты: в рабочей версии настраиваются в админке
+const COLS=[
+ {name:'Производство',opts:[['Т1','prod'],['Т2','prod'],['Пауза','pause']]},
+ {name:'Наука',opts:[['Copy2Inv','sci'],['ИНВЕНТ','sci']]},
+ {name:'Готовность',opts:[['ГОТОВО','ship'],['ДОСТАВКА','ship'],['ПРИБЫЛО','ship']]},
+ {name:'Контракт',opts:[['КОНТР. Дел','ctr'],['КОНТР. выст','ctr'],['КОНТР. Прин','ctr']]}
+];
+const ORDERS=[
+ {no:'№ 0412',title:'Фит Moros: модули',who:'Sorphus (строитель)',taken:'14.12',due:'21.12',
+  rows:[['Siege Module II',12,['Т2','','ГОТОВО','']],['XL Torpedo Launcher II',24,['Т2','Copy2Inv','','']],['Dual Giga Pulse Laser II',9,['Т2','','ДОСТАВКА','КОНТР. выст']],['Ion Siege Blaster II',3,['Т1','','ПРИБЫЛО','КОНТР. Прин']],['Triage Module II',2,['Пауза','ИНВЕНТ','','']]]},
+ {no:'№ 0415',title:'Тушка Revelation + фит',who:'Starfoxil Alexander (строитель)',taken:'15.12',due:'22.12',
+  rows:[['Revelation (корпус)',1,['','','','']],['Capital Shield Booster II',2,['Т2','','ПРИБЫЛО','КОНТР. Прин']],['Capital Armor Repairer II',1,['Т2','','ДОСТАВКА','']],['Capital Cargo Scanner II',1,['Т1','','','']],['Siege Module II',1,['Т2','','ПРИБЫЛО','КОНТР. Прин']],['Warrior II',12,['Т2','','','']]]}
+];
+const cls=(c,v)=>{const o=COLS[c].opts.find(x=>x[0]===v);return o?'s-'+o[1]:''};
+function prog(o){const n=o.rows.length;const arr=o.rows.filter(r=>r[2][2]==='ПРИБЫЛО').length,ship=o.rows.filter(r=>['ДОСТАВКА','ГОТОВО'].includes(r[2][2])).length,prod=o.rows.filter(r=>!r[2][2]&&r[2][0]&&r[2][0]!=='Пауза').length,pause=o.rows.filter(r=>r[2][0]==='Пауза'&&!r[2][2]).length;return{n,arr,ship,prod,pause}}
+function sel(oi,ri,c,v){return `<select class="form-select form-select-sm ${v?'set '+cls(c,v):''}" onchange="chg(${oi},${ri},${c},this.value)"><option value=""></option>${COLS[c].opts.map(o=>`<option ${o[0]===v?'selected':''}>${o[0]}</option>`).join('')}</select>`}
+function ro(c,v){return v?`<span class="ro ${cls(c,v)}">${v}</span>`:'<span class="ro empty">—</span>'}
+function chg(oi,ri,c,v){ORDERS[oi].rows[ri][2][c]=v;draw()}
+function draw(){const buyer=document.getElementById('role').value==='buyer';
+ document.getElementById('app').innerHTML=`<div class="d-flex align-items-center mb-3"><h5 class="mb-0 me-3">${buyer?'Мои заказы: ход работы':'Моя работа'}</h5><span class="small text-body-secondary legend">${buyer?'Видно только чтение: статусы ставит исполнитель':'Отметки ставишь ты, заказчик и строитель видят таймлайн'}<span style="background:#ffe69c"></span>производство<span style="background:#cbbfe8"></span>наука<span style="background:#a3d4bc"></span>готовность<span style="background:#a9c8f5"></span>контракт</span></div>`+
+ ORDERS.map((o,oi)=>{const p=prog(o),w=k=>(100*p[k]/p.n)+'%';
+  const days=Math.max(0,Math.round((new Date('2026-'+o.due.split('.')[1]+'-'+o.due.split('.')[0])-new Date('2026-12-16'))/864e5));
+  return `<div class="card mb-3"><div class="card-body">
+  <div class="ordhead mb-2"><b>${o.no}</b><span>${o.title}</span><span class="small text-body-secondary">${buyer?'Исполнитель: Kot':'Строитель: '+o.who}</span><span class="small text-body-secondary">взято ${o.taken} · срок до ${o.due} (осталось ${days} дн.)</span></div>
+  <div class="d-flex align-items-center gap-3 mb-3"><div class="tl" title="Общий таймлайн по заказу"><i style="width:${w('arr')};background:#198754"></i><i style="width:${w('ship')};background:#7fc4a0"></i><i style="width:${w('prod')};background:#ffc107"></i><i style="width:${w('pause')};background:#adb5bd"></i></div><span class="small text-nowrap">прибыло ${p.arr} из ${p.n} · в пути/готово ${p.ship} · в работе ${p.prod}${p.pause?' · пауза '+p.pause:''}</span></div>
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Позиция</th><th class="text-end">Шт.</th>${COLS.map(c=>`<th>${c.name}</th>`).join('')}</tr></thead><tbody>
+  ${o.rows.map((r,ri)=>`<tr><td>${r[0]}</td><td class="text-end">${r[1]}</td>${[0,1,2,3].map(c=>`<td>${buyer?ro(c,r[2][c]):sel(oi,ri,c,r[2][c])}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div></div></div>`}).join('')}
+draw();
+</script></body></html>

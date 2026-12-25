@@ -136,9 +136,9 @@ function page1() {
 const rowTotal = (r,n) => money(n*draft.count);
 const rowVol = (r,n) => m3(r.vol*(n||r.q)*draft.count);
 function pickRow(r) {
-  if (!r.offer) return `<div class="li off ${draft.count>1?'multi':''}"><span></span><label>${esc(r.n)} <span class="small">${gettext('on the market')}</span></label><span class="text-center small">×${r.q}</span>${draft.count>1?'<span></span>':''}<span></span></div>`;
+  if (!r.offer) return `<div class="li off ${draft.count>1?'multi':''}"><span></span><label class="${r.made?'':'nomade'}">${esc(r.n)} <span class="small">${gettext('on the market')}</span></label><span class="text-center small">×${r.q}</span>${draft.count>1?'<span></span>':''}<span></span></div>`;
   const i = offer(fitOf(draft)).indexOf(r), n = draft.sel[r.k] || 0;
-  return `<div class="li ${n?'on':''} ${n&&n<r.q?'part':''} ${draft.count>1?'multi':''}" data-i="${i}"><input class="form-check-input" type="checkbox" id="xb-m${i}" ${n?'checked':''} data-do="toggle" data-a="${i}"><label for="xb-m${i}">${esc(r.n)}</label>
+  return `<div class="li ${n?'on':''} ${n&&n<r.q?'part':''} ${draft.count>1?'multi':''}" data-i="${i}"><input class="form-check-input" type="checkbox" id="xb-m${i}" ${n?'checked':''} data-do="toggle" data-a="${i}"><label for="xb-m${i}" class="${r.made?'':'nomade'}">${esc(r.n)}</label>
   <span class="qty">${stepBox(`value="${n}" aria-label="${gettext('Pcs')}" data-in="typeQty" data-a="${i}"`, `data-role="dec" data-do="qty" data-a="${i}" data-b="-1" ${n?'':'disabled'}`, `data-role="inc" data-do="qty" data-a="${i}" data-b="1" ${n<r.q?'':'disabled'}`)}<span class="of">${fmt(gettext('of %(n)s'), {n:r.q})}</span></span>
   ${draft.count>1?`<span class="fw-bold" data-role="total">${rowTotal(r,n)}</span>`:''}<span data-role="vol">${rowVol(r,n)}</span></div>`;
 }
@@ -167,9 +167,9 @@ function page3() {
   if (!cart.length) return card(`<h5>${gettext('The order is empty')}</h5><button class="btn btn-sm btn-primary" data-do="go" data-a="1">${gettext('Choose a ship')}</button>`);
   const remove = (i,p) => `<td class="text-nowrap">${p.mod?'':`<button class="btn btn-sm btn-secondary me-1" data-do="ship" data-a="${p.id}">${gettext('Edit')}</button>`}<button class="btn btn-sm btn-secondary" data-do="drop" data-a="${i}">${gettext('Remove')}</button></td>`;
   const row = (p,i) => {
-    if (p.mod) { const r = module_(p.id); return `<tr><td><img class="rounded me-2" src="${icon(p.id)}" alt=""><b>${esc(r.n)}</b></td><td class="text-body-secondary">${gettext('without a ship')}</td><td>—</td><td class="text-end">${p.count}</td><td><b>—</b></td>${remove(i,p)}</tr>`; }
+    if (p.mod) { const r = module_(p.id); return `<tr><td><img class="rounded me-2" src="${icon(p.id)}" alt=""><b class="${r.made?'':'nomade'}">${esc(r.n)}</b></td><td class="text-body-secondary">${gettext('without a ship')}</td><td>—</td><td class="text-end">${p.count}</td><td><b>—</b></td>${remove(i,p)}</tr>`; }
     const h = hull(p.id), f = fitOf(p), m = picked(p);
-    return `<tr><td><img class="rounded me-2" src="${render(h.id)}" alt=""><b>${esc(h.ship)}</b>${f?' · '+esc(f.name):''}</td><td>${m.length?m.map(r=>`${esc(r.n)} ×${r.q}${p.count>1?` <b>${fmt(gettext('(total %(n)s)'), {n:money(r.q*p.count)})}</b>`:''}`).join('<br>'):`<span class="text-body-secondary">${gettext('hull only')}</span>`}</td><td>${isk(h.price)}</td><td class="text-end">${p.count}</td><td><b>${isk(h.price*p.count)}</b></td>${remove(i,p)}</tr>`;
+    return `<tr><td><img class="rounded me-2" src="${render(h.id)}" alt=""><b>${esc(h.ship)}</b>${f?' · '+esc(f.name):''}</td><td>${m.length?m.map(r=>`${r.made?esc(r.n):`<span class="nomade">${esc(r.n)}</span>`} ×${r.q}${p.count>1?` <b>${fmt(gettext('(total %(n)s)'), {n:money(r.q*p.count)})}</b>`:''}`).join('<br>'):`<span class="text-body-secondary">${gettext('hull only')}</span>`}</td><td>${isk(h.price)}</td><td class="text-end">${p.count}</td><td><b>${isk(h.price*p.count)}</b></td>${remove(i,p)}</tr>`;
   };
   return '<div class="order3">' + (againNote ? `<div class="alert alert-warning py-2">${againNote}</div>` : '') + card(`<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>${gettext('Line item')}</th><th>${gettext('Modules per ship')}</th><th>${gettext('Hull per unit')}</th><th class="text-end">${gettext('Qty')}</th><th>${gettext('Hull total')}</th><th></th></tr></thead><tbody>${cart.map(row).join('')}</tbody></table></div>`)
   + `<div class="mt-3">${card(`${line(gettext('Total for hulls'),total(cart)?isk(total(cart)):'—','fs-5 fw-bold')}
@@ -525,7 +525,7 @@ async function save() {
 }
 
 // ---- действия ----
-const go = n => { step = n; sent = []; againNote = ''; draw(); main.closest('.overflow-auto')?.scrollTo(0,0); };
+const go = n => { if (n !== step) history.pushState({xbstep: n}, ''); step = n; sent = []; againNote = ''; draw(); main.closest('.overflow-auto')?.scrollTo(0,0); };
 function setSel(i,n) { const r = offer(fitOf(draft))[i]; n = Math.min(r.q, Math.max(0,n)); if (n) draft.sel[r.k] = n; else delete draft.sel[r.k]; return {r,n}; }
 const DO = {
   go: a => go(+a),
@@ -702,5 +702,15 @@ function draw() {
 }
 // при переходе между вкладками берём с сервера свежие заказы и цены
 window.addEventListener('hashchange', async () => { for (const k in quotes) delete quotes[k]; saved = false; showError(''); draw(); if (await call('state/')) draw(); });
-tidy(); draw();
+history.replaceState({xbstep: step}, '');
+// кнопка «Назад» браузера возвращает на прошлый шаг заказа, а не из портала
+window.addEventListener('popstate', e => {
+  if (!e.state || !e.state.xbstep) return;
+  step = e.state.xbstep; sent = []; againNote = '';
+  if (step === 2 && !draft) step = 1;
+  draw();
+});
+tidy();
+if (left) { cart = left.items; left = null; tidy(); if (cart.length) step = 3; }
+draw();
 })();

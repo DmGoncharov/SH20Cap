@@ -86,7 +86,7 @@ html{overflow-y:scroll}
 #xb .manage td,#xb .manage th{padding:3px 8px}
 
 /* доска: широкие разделы рядом, карточка = заметка */
-#xb .kb-col{flex:0 0 320px;width:320px;background:rgba(var(--bs-emphasis-color-rgb),.05);border-radius:8px;padding:8px}
+#xb .kb-col{flex:0 0 520px;width:520px;background:rgba(var(--bs-emphasis-color-rgb),.05);border-radius:8px;padding:8px}
 #xb .kb-add{background:none;border:1px dashed var(--bs-border-color)}
 #xb .kb-colname{flex:1;min-width:0;font-weight:700;border:1px solid transparent;background:none;color:inherit;padding:2px 4px;border-radius:4px}
 #xb .kb-colname:focus{background:var(--bs-body-bg);border-color:var(--bs-border-color);outline:none}
@@ -102,3 +102,4 @@ html{overflow-y:scroll}
 #xb .kb-x{padding:0 6px;line-height:1.4;color:var(--bs-secondary-color)}
 #xb .kb-x:hover:not(:disabled){color:var(--bs-danger)}
 #xb .kb-date{font-size:11px;color:var(--bs-secondary-color);margin-top:2px}
+#xb .nomade{color:#6100FF;font-weight:700}

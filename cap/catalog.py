@@ -97,7 +97,7 @@ def build():
                     sold = item["category_id"] in SOLD_CATEGORIES
                     # the whole fit is shown; heavy buildable items and everything absent on our market can be picked
                     rows[key] = {"k": key, "id": item["type_id"], "n": item["name"], "q": 0, "vol": vol, "slot": slot,
-                                 "shown": sold, "local": item["type_id"] in local,
+                                 "shown": sold, "local": item["type_id"] in local, "made": item["type_id"] in made,
                                  "offer": sold and (big or item["type_id"] not in local)}
                 rows[key]["q"] += entry["quantity"]
         fits_of.setdefault(fit["ship_type_id"], []).append(
